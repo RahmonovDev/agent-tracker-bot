@@ -1,0 +1,15 @@
+{
+  "name": "agent-tracker-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot that tracks sales agents' shop visits from photo captions",
+  "type": "module",
+  "main": "src/bot.js",
+  "scripts": {
+    "start": "node src/bot.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "dotenv": "^16.4.5",
+    "grammy": "^1.21.1"
+  }
+}
