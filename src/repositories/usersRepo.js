@@ -12,35 +12,28 @@ db.exec(`
   )
 `);
 
-// Enforces "at most one admin, ever" at the database level, not just by
-// convention in our code.
-db.exec(`
-  CREATE UNIQUE INDEX IF NOT EXISTS idx_users_single_admin
-  ON users (is_admin) WHERE is_admin = 1
-`);
+// Older versions of this app allowed only one admin at a time and
+// enforced that with this index. Multiple admins are allowed now, so
+// drop it if it's still there from an existing database file.
+db.exec(`DROP INDEX IF EXISTS idx_users_single_admin`);
 
-const setAdminTx = db.transaction((userId) => {
-  db.prepare(`UPDATE users SET is_admin = 0 WHERE is_admin = 1`).run();
+/** @returns {boolean} true if this user currently has admin access. */
+export function isAdminUser(userId) {
+  const row = db.prepare(`SELECT is_admin FROM users WHERE telegram_user_id = ?`).get(userId);
+  return row?.is_admin === 1;
+}
+
+/** Grants this user admin access, without affecting anyone else's. */
+export function setAdmin(userId) {
   db.prepare(
     `INSERT INTO users (telegram_user_id, is_admin) VALUES (?, 1)
      ON CONFLICT (telegram_user_id) DO UPDATE SET is_admin = 1`
   ).run(userId);
-});
-
-/** @returns {number | undefined} the logged-in admin's user_id, or undefined if no one is logged in. */
-export function getAdminUserId() {
-  const row = db.prepare(`SELECT telegram_user_id FROM users WHERE is_admin = 1`).get();
-  return row?.telegram_user_id ?? undefined;
 }
 
-/** Sets (or replaces) the logged-in admin, clearing whoever had it before. */
-export function setAdminUserId(userId) {
-  setAdminTx(userId);
-}
-
-/** Clears the admin session, whoever is currently logged in. */
-export function clearAdminUserId() {
-  db.prepare(`UPDATE users SET is_admin = 0 WHERE is_admin = 1`).run();
+/** Removes admin access from this user only. */
+export function clearAdmin(userId) {
+  db.prepare(`UPDATE users SET is_admin = 0 WHERE telegram_user_id = ?`).run(userId);
 }
 
 /** @returns {{ state: string, data: any } | undefined} */
