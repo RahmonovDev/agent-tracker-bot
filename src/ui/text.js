@@ -15,4 +15,13 @@ export const TEXT = {
     whoamiAdmin: "Siz admin sifatida tizimga kirgansiz.",
     whoamiNotAdmin: "Siz tizimga kirmagansiz.",
   },
+
+  menu: {
+    title: "Kerakli bo'limni tanlang:",
+    shops: "Do'konlar",
+    reports: "Hisobotlar",
+    settings: "Sozlamalar",
+    agents: "Agentlar",
+    comingSoon: "🚧 Bu bo'lim hali tayyor emas.",
+  },
 };

@@ -4,6 +4,7 @@
 // and stateRouter.js each trigger one half of this same flow.
 import { login } from "../auth.js";
 import { TEXT } from "../ui/text.js";
+import { showControlPanel } from "../ui/panels.js";
 import { setUserState, clearUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
 
@@ -27,4 +28,5 @@ export async function handlePasswordAttempt(ctx) {
   }
 
   await ctx.reply(ok ? TEXT.auth.loginSuccess : TEXT.auth.wrongPassword);
+  if (ok) await showControlPanel(ctx);
 }
