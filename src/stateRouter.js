@@ -4,7 +4,7 @@
 // "waiting for the next shop name") plug in here the same way: add a
 // case below and a constant in src/states.js.
 import { States } from "./states.js";
-import { getUserState, clearUserState } from "./repositories/userStateRepo.js";
+import { getUserState, clearUserState } from "./repositories/usersRepo.js";
 import { login } from "./auth.js";
 import { messages } from "./messages.js";
 

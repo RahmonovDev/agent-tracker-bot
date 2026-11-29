@@ -1,7 +1,7 @@
 // Admin login/logout logic. There is only ever one logged-in admin at a
 // time, identified by their Telegram user_id. Logging in from a new
 // account simply overwrites the old session.
-import { getAdminUserId, setAdminUserId, clearAdminUserId } from "./repositories/adminSessionRepo.js";
+import { getAdminUserId, setAdminUserId, clearAdminUserId } from "./repositories/usersRepo.js";
 
 /**
  * Tries to log a user in as admin.

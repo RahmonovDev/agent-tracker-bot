@@ -4,7 +4,7 @@
 // next, so the password never has to appear in the command text at all.
 import { logout, isAdmin } from "../auth.js";
 import { messages } from "../messages.js";
-import { setUserState } from "../repositories/userStateRepo.js";
+import { setUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
 
 export function registerLoginCommands(bot) {
