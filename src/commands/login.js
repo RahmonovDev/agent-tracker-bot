@@ -1,17 +1,18 @@
 // /login and /logout commands. Both only work in a private chat with the
 // bot -- typing the admin password in the group would leak it to everyone.
 import { login, logout, isAdmin } from "../auth.js";
+import { messages } from "../messages.js";
 
 export function registerLoginCommands(bot) {
   bot.command("login", async (ctx) => {
     if (ctx.chat.type !== "private") {
-      await ctx.reply("Please message me privately to log in.");
+      await ctx.reply(messages.privateOnly);
       return;
     }
 
     const password = ctx.match.trim();
     if (!password) {
-      await ctx.reply("Usage: /login <password>");
+      await ctx.reply(messages.loginUsage);
       return;
     }
 
@@ -24,22 +25,22 @@ export function registerLoginCommands(bot) {
       // Not fatal if this fails (e.g. message already too old to delete).
     }
 
-    await ctx.reply(ok ? "✅ Logged in as admin." : "❌ Wrong password.");
+    await ctx.reply(ok ? messages.loginSuccess : messages.loginWrongPassword);
   });
 
   bot.command("logout", async (ctx) => {
     if (ctx.chat.type !== "private") {
-      await ctx.reply("Please message me privately to log out.");
+      await ctx.reply(messages.privateOnly);
       return;
     }
 
     logout();
-    await ctx.reply("👋 Logged out.");
+    await ctx.reply(messages.logoutSuccess);
   });
 
   // Handy for testing: confirms whether the admin session is seeing you
   // as logged in or not.
   bot.command("whoami", async (ctx) => {
-    await ctx.reply(isAdmin(ctx.from.id) ? "You are logged in as admin." : "You are not logged in.");
+    await ctx.reply(isAdmin(ctx.from.id) ? messages.whoamiAdmin : messages.whoamiNotAdmin);
   });
 }

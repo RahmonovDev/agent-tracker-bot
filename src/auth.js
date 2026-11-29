@@ -1,7 +1,7 @@
 // Admin login/logout logic. There is only ever one logged-in admin at a
 // time, identified by their Telegram user_id. Logging in from a new
 // account simply overwrites the old session.
-import { db } from "./db.js";
+import { getAdminUserId, setAdminUserId, clearAdminUserId } from "./repositories/adminSessionRepo.js";
 
 /**
  * Tries to log a user in as admin.
@@ -14,17 +14,13 @@ export function login(userId, password) {
     return false;
   }
 
-  db.prepare(
-    `INSERT INTO admin_session (id, telegram_user_id) VALUES (1, ?)
-     ON CONFLICT (id) DO UPDATE SET telegram_user_id = excluded.telegram_user_id`
-  ).run(userId);
-
+  setAdminUserId(userId);
   return true;
 }
 
 /** Clears the admin session, whoever is currently logged in. */
 export function logout() {
-  db.prepare(`DELETE FROM admin_session WHERE id = 1`).run();
+  clearAdminUserId();
 }
 
 /**
@@ -32,6 +28,5 @@ export function logout() {
  * @returns {boolean} true if this user is the currently logged-in admin.
  */
 export function isAdmin(userId) {
-  const row = db.prepare(`SELECT telegram_user_id FROM admin_session WHERE id = 1`).get();
-  return row?.telegram_user_id === userId;
+  return getAdminUserId() === userId;
 }
