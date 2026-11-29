@@ -2,6 +2,7 @@
 // in -- admin access is a per-user flag, not a single global slot, so
 // multiple people can be logged in as admin at the same time.
 import { isAdminUser, setAdmin, clearAdmin } from "./repositories/usersRepo.js";
+import { ADMIN_PASSWORD } from "./config/config.js";
 
 /**
  * Tries to log a user in as admin.
@@ -10,7 +11,7 @@ import { isAdminUser, setAdmin, clearAdmin } from "./repositories/usersRepo.js";
  * @returns {boolean} true if the password matched and admin access was granted.
  */
 export function login(userId, password) {
-  if (password !== process.env.ADMIN_PASSWORD) {
+  if (password !== ADMIN_PASSWORD) {
     return false;
   }
 

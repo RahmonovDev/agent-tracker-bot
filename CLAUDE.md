@@ -43,6 +43,30 @@ company per bot for now.
 - node-cron for the evening summary job
 - Secrets in `.env`, with a `.env.example` and a `.gitignore`
 
+## Code structure
+
+- `src/config/config.js` — the only place that reads `process.env`.
+- `src/db.js` — opens the SQLite connection only; no schema or queries.
+- `src/repositories/` — one file per table/data concern, owns all SQL for
+  it (e.g. `usersRepo.js` owns the `users` table: admin flag + per-user
+  flow state).
+- `src/auth.js` — pure business logic (login/logout/isAdmin), no `ctx`,
+  no SQL.
+- `src/states.js` — constants for the "what is this user in the middle of
+  doing" states tracked per Telegram user.
+- `src/flows/` — orchestration for a multi-step feature: takes `ctx`,
+  calls into repositories/auth/ui, sends replies. A flow can be entered
+  from more than one kind of update (a command, a button, a plain text
+  message), which is why it's separate from `handlers/`.
+- `src/handlers/` — thin wiring only: registers `bot.command`/
+  `bot.callbackQuery`/etc. and immediately delegates to a flow.
+- `src/stateRouter.js` — routes a plain text message to the right flow
+  based on the sender's current state.
+- `src/ui/text.js` — every user-facing string, grouped by feature. The
+  bot's user-facing language is **Uzbek**.
+- `src/ui/keyboards.js`, `src/ui/panels.js` — added once the bot has
+  inline buttons/screens to build.
+
 ## How to work with me
 
 - I know JavaScript but I'm new to Telegram bots. Keep the code simple,
