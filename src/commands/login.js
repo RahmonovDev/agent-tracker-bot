@@ -1,7 +1,11 @@
 // /login and /logout commands. Both only work in a private chat with the
-// bot -- typing the admin password in the group would leak it to everyone.
-import { login, logout, isAdmin } from "../auth.js";
+// bot. /login doesn't take the password inline -- it asks for it, then
+// the state router (src/stateRouter.js) handles whatever the user sends
+// next, so the password never has to appear in the command text at all.
+import { logout, isAdmin } from "../auth.js";
 import { messages } from "../messages.js";
+import { setUserState } from "../repositories/userStateRepo.js";
+import { States } from "../states.js";
 
 export function registerLoginCommands(bot) {
   bot.command("login", async (ctx) => {
@@ -10,22 +14,8 @@ export function registerLoginCommands(bot) {
       return;
     }
 
-    const password = ctx.match.trim();
-    if (!password) {
-      await ctx.reply(messages.loginUsage);
-      return;
-    }
-
-    const ok = login(ctx.from.id, password);
-
-    // Delete the password message so it doesn't linger in the chat history.
-    try {
-      await ctx.deleteMessage();
-    } catch {
-      // Not fatal if this fails (e.g. message already too old to delete).
-    }
-
-    await ctx.reply(ok ? messages.loginSuccess : messages.loginWrongPassword);
+    setUserState(ctx.from.id, States.AWAITING_PASSWORD);
+    await ctx.reply(messages.loginAskPassword);
   });
 
   bot.command("logout", async (ctx) => {
@@ -34,8 +24,8 @@ export function registerLoginCommands(bot) {
       return;
     }
 
-    logout();
-    await ctx.reply(messages.logoutSuccess);
+    const ok = logout(ctx.from.id);
+    await ctx.reply(ok ? messages.logoutSuccess : messages.logoutNotLoggedIn);
   });
 
   // Handy for testing: confirms whether the admin session is seeing you

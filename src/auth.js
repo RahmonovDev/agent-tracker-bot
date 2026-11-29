@@ -6,7 +6,7 @@ import { getAdminUserId, setAdminUserId, clearAdminUserId } from "./repositories
 /**
  * Tries to log a user in as admin.
  * @param {number} userId - Telegram user_id attempting to log in.
- * @param {string} password - password they typed after /login.
+ * @param {string} password - password they sent.
  * @returns {boolean} true if the password matched and the session was saved.
  */
 export function login(userId, password) {
@@ -18,9 +18,19 @@ export function login(userId, password) {
   return true;
 }
 
-/** Clears the admin session, whoever is currently logged in. */
-export function logout() {
+/**
+ * Logs out, but only if this user is actually the logged-in admin --
+ * otherwise anyone could log the real admin out from under them.
+ * @param {number} userId - Telegram user_id requesting logout.
+ * @returns {boolean} true if they were the admin and got logged out.
+ */
+export function logout(userId) {
+  if (!isAdmin(userId)) {
+    return false;
+  }
+
   clearAdminUserId();
+  return true;
 }
 
 /**

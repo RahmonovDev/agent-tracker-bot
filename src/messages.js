@@ -4,11 +4,12 @@
 export const messages = {
   privateOnly: "Please message me privately to do that.",
 
-  loginUsage: "Usage: /login <password>",
+  loginAskPassword: "🔑 Please send me the admin password.",
   loginWrongPassword: "❌ Wrong password.",
   loginSuccess: "✅ Logged in as admin.",
 
   logoutSuccess: "👋 Logged out.",
+  logoutNotLoggedIn: "You're not logged in.",
 
   whoamiAdmin: "You are logged in as admin.",
   whoamiNotAdmin: "You are not logged in.",
