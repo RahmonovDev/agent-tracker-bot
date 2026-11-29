@@ -25,10 +25,12 @@ by hand, which is slow and confusing.
 
 ## Admin
 
-Keep it simple: one admin login and password stored in `.env`. The admin
-logs in with `/login` and logs out with `/logout` in private chat, and can
-then log in from another Telegram account. Only the logged-in admin can
-manage the bot, link the agents' group, import shops, and see reports. One
+Keep it simple: one shared admin password stored in `.env`. Anyone who
+sends the correct password to `/login` in private chat gets admin access
+on their own account -- multiple people can be logged in as admin at the
+same time, and `/logout` only logs out the person who sends it. Only
+logged-in admins can manage the bot, link the agents' group, import shops,
+and see reports. One
 company per bot for now.
 
 ## Tech stack
