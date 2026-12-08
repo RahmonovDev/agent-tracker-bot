@@ -27,3 +27,14 @@ export async function showPanel(ctx, text, extra) {
 
   return ctx.reply(text, extra);
 }
+
+/**
+ * Splits a message into one name per line, for mass-adding several
+ * regions/shops at once by pasting a list. Blank lines are dropped.
+ */
+export function splitLines(text) {
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+}

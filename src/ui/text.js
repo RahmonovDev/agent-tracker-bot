@@ -34,8 +34,12 @@ export const TEXT = {
   shops: {
     regionsTitle: "Hududlarni tanlang:",
     addRegion: "➕ Hudud qo'shish",
-    promptRegionName: "Hudud nomini kiriting:",
-    regionAdded: "✅ Hudud qo'shildi.",
+    promptRegionName: "Hudud nomini kiriting. Bir nechtasini qo'shish uchun har birini alohida qatorga yozing:",
     nameEmpty: "❌ Nomi bo'sh bo'lishi mumkin emas.",
+    regionsAdded: (added, total) => {
+      if (added === 0) return "♻️ Barchasi allaqachon mavjud edi.";
+      if (added === total) return `✅ ${added} ta hudud qo'shildi.`;
+      return `✅ ${added} ta hudud qo'shildi. ${total - added} ta takrorlangani uchun o'tkazib yuborildi.`;
+    },
   },
 };
