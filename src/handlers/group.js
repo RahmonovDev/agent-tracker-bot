@@ -68,6 +68,10 @@ export function registerGroupHandlers(bot) {
         // Added directly with admin rights already granted.
         markGroupAdmin();
         await notifySetupComplete(ctx);
+      } else {
+        // Added as a plain member -- ask right away instead of making
+        // the admin come back and check.
+        await notifyAdmins(ctx, TEXT.group.awaitingAdminPrompt(chat.title));
       }
       return;
     }
