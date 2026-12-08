@@ -66,9 +66,11 @@ export const TEXT = {
   group: {
     onboardingPrompt: "🤖 Ishni boshlash uchun quyidagi tugma orqali meni agentlar guruhingizga qo'shing va admin qiling.",
     addToGroupButton: "➕ Guruhga qo'shish",
+    awaitingAdminPrompt: (title) =>
+      `🤖 Men "${title}" guruhiga qo'shildim, lekin hali admin emasman. Iltimos, meni ushbu guruhda admin qiling.`,
+    setupComplete: "✅ Men guruhga ulandim va admin qilindim. Endi botdan foydalanishingiz mumkin.",
+    removedReminder: "⚠️ Men guruhdan olib tashlandim. Davom etish uchun meni qaytadan guruhga qo'shing va admin qiling.",
     linkedTitle: (title) => `🔗 Ulangan guruh: ${title}`,
-    linkedAnnounce: (title) => `✅ Men "${title}" guruhiga ulandim.`,
-    adminAnnounce: "✅ Men ushbu guruhda admin qilib tayinlandim.",
     changeGroup: "🔄 Guruhni almashtirish",
     confirmChangeGroupButton: "✅ Ha, almashtirish",
     confirmChangeGroup: (title) => `Hozirda "${title}" guruhi ulangan. Almashtirasizmi?`,

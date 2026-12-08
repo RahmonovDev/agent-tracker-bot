@@ -32,10 +32,17 @@ export async function handlePasswordAttempt(ctx) {
   await ctx.reply(ok ? TEXT.auth.loginSuccess : TEXT.auth.wrongPassword);
   if (!ok) return;
 
-  // First-time setup: nudge the admin to link the agents' group before
-  // they do anything else, without blocking the rest of the menu.
-  if (!getLinkedGroup()) {
+  // First-time setup: the menu stays hidden until the bot is both linked
+  // to a group and made admin there. Once that happens, every logged-in
+  // admin gets the menu pushed to them automatically (see handlers/group.js).
+  const group = getLinkedGroup();
+  if (!group) {
     await ctx.reply(TEXT.group.onboardingPrompt, { reply_markup: addToGroupKeyboard(ctx.me.username) });
+    return;
+  }
+  if (!group.isAdmin) {
+    await ctx.reply(TEXT.group.awaitingAdminPrompt(group.title));
+    return;
   }
 
   await showControlPanel(ctx);

@@ -63,7 +63,15 @@ export async function showShopDeleteConfirm(ctx, shopId) {
 /** The Settings screen, reached via the "Sozlamalar" button. */
 export async function showSettingsPanel(ctx) {
   const group = getLinkedGroup();
-  const text = group ? TEXT.group.linkedTitle(group.title) : TEXT.group.onboardingPrompt;
+  let text;
+  if (!group) {
+    text = TEXT.group.onboardingPrompt;
+  } else if (!group.isAdmin) {
+    text = TEXT.group.awaitingAdminPrompt(group.title);
+  } else {
+    text = TEXT.group.linkedTitle(group.title);
+  }
+
   await showPanel(ctx, text, { reply_markup: settingsKeyboard(group, ctx.me.username) });
 }
 

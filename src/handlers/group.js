@@ -1,9 +1,37 @@
 // Listens for Telegram telling us the bot's own membership changed in a
 // chat. This is how we detect "the admin added me to the agents' group"
-// without the bot ever needing to look up or join a group itself --
-// Bot API has no such ability, a human has to add it.
+// (and "someone removed me") without the bot ever needing to look up or
+// join a group itself -- Bot API has no such ability, a human has to
+// add it. We never post into the group itself here -- only to admins,
+// in their private chat with the bot.
 import { TEXT } from "../ui/text.js";
-import { getLinkedGroup, setLinkedGroup } from "../repositories/groupRepo.js";
+import { controlPanelKeyboard, addToGroupKeyboard } from "../ui/keyboards.js";
+import { getLinkedGroup, setLinkedGroup, markGroupAdmin, clearLinkedGroup } from "../repositories/groupRepo.js";
+import { listAdminUserIds } from "../repositories/usersRepo.js";
+
+/** Sends the same message (and optional keyboard) to every logged-in admin. */
+async function notifyAdmins(ctx, text, keyboard) {
+  for (const adminId of listAdminUserIds()) {
+    try {
+      await ctx.api.sendMessage(adminId, text, keyboard ? { reply_markup: keyboard } : undefined);
+    } catch {
+      // An admin may have blocked the bot or never opened a private chat
+      // with it -- not fatal, the others still get notified.
+    }
+  }
+}
+
+/** Setup just finished (linked + admin): tell every admin and show the menu. */
+async function notifySetupComplete(ctx) {
+  for (const adminId of listAdminUserIds()) {
+    try {
+      await ctx.api.sendMessage(adminId, TEXT.group.setupComplete);
+      await ctx.api.sendMessage(adminId, TEXT.menu.title, { reply_markup: controlPanelKeyboard() });
+    } catch {
+      // Same as above.
+    }
+  }
+}
 
 export function registerGroupHandlers(bot) {
   bot.on("my_chat_member", async (ctx) => {
@@ -11,24 +39,44 @@ export function registerGroupHandlers(bot) {
     const chat = update.chat;
     if (chat.type !== "group" && chat.type !== "supergroup") return;
 
-    const wasOutside = update.old_chat_member.status === "left" || update.old_chat_member.status === "kicked";
-    const nowInside =
-      update.new_chat_member.status === "member" || update.new_chat_member.status === "administrator";
+    const was = update.old_chat_member.status;
+    const now = update.new_chat_member.status;
+    const wasInside = was === "member" || was === "administrator";
+    const wasOutside = was === "left" || was === "kicked";
+    const nowOutside = now === "left" || now === "kicked";
+    const nowAdmin = now === "administrator";
+    const linked = getLinkedGroup();
 
-    if (wasOutside && nowInside) {
-      // Only auto-link if nothing is linked yet -- otherwise someone
-      // adding the bot elsewhere shouldn't silently replace the real group.
-      if (getLinkedGroup()) return;
-
-      setLinkedGroup(chat.id, chat.title);
-      await ctx.api.sendMessage(chat.id, TEXT.group.linkedAnnounce(chat.title));
+    // Removed from the group we currently have linked: unlink and remind
+    // whoever's logged in, so setup doesn't silently stay broken.
+    if (wasInside && nowOutside) {
+      if (linked && linked.chatId === chat.id) {
+        clearLinkedGroup();
+        await notifyAdmins(ctx, TEXT.group.removedReminder, addToGroupKeyboard(ctx.me.username));
+      }
       return;
     }
 
-    if (update.old_chat_member.status === "member" && update.new_chat_member.status === "administrator") {
-      const linked = getLinkedGroup();
+    // Added to a group: only auto-link if nothing is linked yet --
+    // otherwise someone adding the bot elsewhere shouldn't silently
+    // replace the real group.
+    if (wasOutside && !nowOutside) {
+      if (linked) return;
+
+      setLinkedGroup(chat.id, chat.title);
+      if (nowAdmin) {
+        // Added directly with admin rights already granted.
+        markGroupAdmin();
+        await notifySetupComplete(ctx);
+      }
+      return;
+    }
+
+    // Promoted to admin after having been added as a plain member earlier.
+    if (was === "member" && nowAdmin) {
       if (linked && linked.chatId === chat.id) {
-        await ctx.api.sendMessage(chat.id, TEXT.group.adminAnnounce);
+        markGroupAdmin();
+        await notifySetupComplete(ctx);
       }
     }
   });

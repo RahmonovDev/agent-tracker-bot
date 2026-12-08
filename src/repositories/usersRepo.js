@@ -36,6 +36,11 @@ export function clearAdmin(userId) {
   db.prepare(`UPDATE users SET is_admin = 0 WHERE telegram_user_id = ?`).run(userId);
 }
 
+/** @returns {number[]} the Telegram user ids of everyone currently logged in as admin. */
+export function listAdminUserIds() {
+  return db.prepare(`SELECT telegram_user_id FROM users WHERE is_admin = 1`).all().map((row) => row.telegram_user_id);
+}
+
 /** @returns {{ state: string, data: any } | undefined} */
 export function getUserState(userId) {
   const row = db.prepare(`SELECT state, state_data FROM users WHERE telegram_user_id = ?`).get(userId);
