@@ -62,4 +62,16 @@ export const TEXT = {
     shopDeleted: "🗑 Do'kon o'chirildi.",
     shopNotFound: "❌ Do'kon topilmadi.",
   },
+
+  group: {
+    onboardingPrompt: "🤖 Ishni boshlash uchun quyidagi tugma orqali meni agentlar guruhingizga qo'shing va admin qiling.",
+    addToGroupButton: "➕ Guruhga qo'shish",
+    linkedTitle: (title) => `🔗 Ulangan guruh: ${title}`,
+    linkedAnnounce: (title) => `✅ Men "${title}" guruhiga ulandim.`,
+    adminAnnounce: "✅ Men ushbu guruhda admin qilib tayinlandim.",
+    changeGroup: "🔄 Guruhni almashtirish",
+    confirmChangeGroupButton: "✅ Ha, almashtirish",
+    confirmChangeGroup: (title) => `Hozirda "${title}" guruhi ulangan. Almashtirasizmi?`,
+    changeConfirmed: "Guruh ulanishi bekor qilindi. Meni yangi guruhga qo'shing.",
+  },
 };

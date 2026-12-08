@@ -86,3 +86,28 @@ export function shopDeleteConfirmKeyboard(shop) {
     .row()
     .text(TEXT.buttons.cancel, `shop:${shop.id}`);
 }
+
+/**
+ * Opens Telegram's own "choose a group" picker and adds this bot to
+ * whichever one the admin selects -- no typing or searching needed.
+ */
+export function addToGroupKeyboard(botUsername) {
+  return new InlineKeyboard().url(TEXT.group.addToGroupButton, `https://t.me/${botUsername}?startgroup=true`);
+}
+
+/** The Settings screen: differs depending on whether a group is linked yet. */
+export function settingsKeyboard(group, botUsername) {
+  if (group) {
+    return new InlineKeyboard().text(TEXT.group.changeGroup, "group_change").row().text(TEXT.buttons.back, "back_to_menu");
+  }
+
+  return addToGroupKeyboard(botUsername).row().text(TEXT.buttons.back, "back_to_menu");
+}
+
+/** Confirms replacing the linked group. Cancel goes back to the Settings screen. */
+export function groupChangeConfirmKeyboard() {
+  return new InlineKeyboard()
+    .text(TEXT.group.confirmChangeGroupButton, "group_change_confirm")
+    .row()
+    .text(TEXT.buttons.cancel, "menu_settings");
+}
