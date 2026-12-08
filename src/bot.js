@@ -3,12 +3,14 @@ import { Bot } from "grammy";
 import { BOT_TOKEN } from "./config/config.js";
 import { registerLoginHandlers } from "./handlers/login.js";
 import { registerMenuHandlers } from "./handlers/menu.js";
+import { registerShopsHandlers } from "./handlers/shops.js";
 import { registerStateRouter } from "./stateRouter.js";
 
 const bot = new Bot(BOT_TOKEN);
 
 registerLoginHandlers(bot);
 registerMenuHandlers(bot);
+registerShopsHandlers(bot);
 // Must be registered after the handlers above, so e.g. typing /logout
 // while awaiting a password still runs the /logout command instead of
 // being swallowed as a "password" attempt.

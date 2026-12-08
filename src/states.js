@@ -3,4 +3,5 @@
 // shops one by one) add their own constant here instead of a raw string.
 export const States = {
   AWAITING_PASSWORD: "AWAITING_PASSWORD",
+  AWAITING_REGION_NAME: "AWAITING_REGION_NAME",
 };

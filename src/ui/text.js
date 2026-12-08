@@ -24,4 +24,18 @@ export const TEXT = {
     agents: "Agentlar",
     comingSoon: "🚧 Bu bo'lim hali tayyor emas.",
   },
+
+  buttons: {
+    back: "⬅️ Orqaga",
+    prevPage: "◀️",
+    nextPage: "▶️",
+  },
+
+  shops: {
+    regionsTitle: "Hududlarni tanlang:",
+    addRegion: "➕ Hudud qo'shish",
+    promptRegionName: "Hudud nomini kiriting:",
+    regionAdded: "✅ Hudud qo'shildi.",
+    nameEmpty: "❌ Nomi bo'sh bo'lishi mumkin emas.",
+  },
 };

@@ -2,6 +2,7 @@
 // ui/panels.js's job.
 import { InlineKeyboard } from "grammy";
 import { TEXT } from "./text.js";
+import { PAGE_SIZE } from "../constants.js";
 
 export function controlPanelKeyboard() {
   return new InlineKeyboard()
@@ -10,4 +11,47 @@ export function controlPanelKeyboard() {
     .row()
     .text(TEXT.menu.settings, "menu_settings")
     .text(TEXT.menu.agents, "menu_agents");
+}
+
+/**
+ * Slices a list down to one page.
+ * @returns {{ pageItems: any[], page: number, totalPages: number }}
+ */
+export function paginate(items, page) {
+  const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+  const clampedPage = Math.min(Math.max(page, 1), totalPages);
+  const start = (clampedPage - 1) * PAGE_SIZE;
+  return { pageItems: items.slice(start, start + PAGE_SIZE), page: clampedPage, totalPages };
+}
+
+/** Adds the given items to the keyboard, two per row. */
+function addItemsGrid(keyboard, items, itemCallback) {
+  for (let i = 0; i < items.length; i += 2) {
+    keyboard.text(items[i].name, itemCallback(items[i]));
+    if (items[i + 1]) keyboard.text(items[i + 1].name, itemCallback(items[i + 1]));
+    keyboard.row();
+  }
+}
+
+/** Adds a "◀️ Oldingi · 2/5 · Keyingi ▶️" row, but only if there's more than one page. */
+function addPageNavRow(keyboard, page, totalPages, pageCallback) {
+  if (totalPages <= 1) return;
+
+  if (page > 1) keyboard.text(TEXT.buttons.prevPage, pageCallback(page - 1));
+  keyboard.text(`${page}/${totalPages}`, "noop");
+  if (page < totalPages) keyboard.text(TEXT.buttons.nextPage, pageCallback(page + 1));
+  keyboard.row();
+}
+
+/** The region list screen: a paginated grid, "add region", then "back". */
+export function regionsKeyboard(regions, page) {
+  const { pageItems, page: currentPage, totalPages } = paginate(regions, page);
+
+  const keyboard = new InlineKeyboard();
+  addItemsGrid(keyboard, pageItems, (region) => `region:${region.id}`);
+  addPageNavRow(keyboard, currentPage, totalPages, (p) => `region_page:${p}`);
+  keyboard.text(TEXT.shops.addRegion, "region_add").row();
+  keyboard.text(TEXT.buttons.back, "back_to_menu");
+
+  return keyboard;
 }
