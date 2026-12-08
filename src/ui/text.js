@@ -29,6 +29,10 @@ export const TEXT = {
     back: "⬅️ Orqaga",
     prevPage: "◀️",
     nextPage: "▶️",
+    rename: "✏️ Nomini o'zgartirish",
+    delete: "🗑 O'chirish",
+    confirmDelete: "🗑 Ha, o'chirish",
+    cancel: "❌ Yo'q",
   },
 
   shops: {
@@ -50,5 +54,12 @@ export const TEXT = {
       if (added === total) return `✅ ${added} ta do'kon qo'shildi.`;
       return `✅ ${added} ta do'kon qo'shildi. ${total - added} ta takrorlangani uchun o'tkazib yuborildi.`;
     },
+
+    shopDetailTitle: (name) => `🏪 ${name}`,
+    promptShopRename: "Yangi nomini kiriting:",
+    shopRenamed: "✅ Nomi o'zgartirildi.",
+    confirmDeleteShop: (name) => `🗑 "${name}" do'konini o'chirmoqchimisiz?`,
+    shopDeleted: "🗑 Do'kon o'chirildi.",
+    shopNotFound: "❌ Do'kon topilmadi.",
   },
 };

@@ -68,3 +68,21 @@ export function shopsKeyboard(shops, regionId, page) {
 
   return keyboard;
 }
+
+/** One shop's detail screen: rename, delete, or go back to its shop list. */
+export function shopDetailKeyboard(shop) {
+  return new InlineKeyboard()
+    .text(TEXT.buttons.rename, `shop_rename:${shop.id}`)
+    .row()
+    .text(TEXT.buttons.delete, `shop_delete:${shop.id}`)
+    .row()
+    .text(TEXT.buttons.back, `region:${shop.region_id}`);
+}
+
+/** Confirms deleting a shop. Cancel goes back to the same detail screen. */
+export function shopDeleteConfirmKeyboard(shop) {
+  return new InlineKeyboard()
+    .text(TEXT.buttons.confirmDelete, `shop_delete_confirm:${shop.id}`)
+    .row()
+    .text(TEXT.buttons.cancel, `shop:${shop.id}`);
+}

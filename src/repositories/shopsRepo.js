@@ -21,3 +21,18 @@ export function addShop(regionId, name) {
   const result = db.prepare(`INSERT INTO shops (region_id, name) VALUES (?, ?)`).run(regionId, name);
   return result.lastInsertRowid;
 }
+
+/** @returns {{ id: number, region_id: number, name: string } | undefined} */
+export function getShopById(id) {
+  return db.prepare(`SELECT id, region_id, name FROM shops WHERE id = ?`).get(id);
+}
+
+/** Renames a shop. */
+export function renameShop(id, name) {
+  db.prepare(`UPDATE shops SET name = ? WHERE id = ?`).run(name, id);
+}
+
+/** Deletes a shop. */
+export function deleteShop(id) {
+  db.prepare(`DELETE FROM shops WHERE id = ?`).run(id);
+}

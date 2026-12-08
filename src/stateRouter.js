@@ -6,7 +6,7 @@
 import { States } from "./states.js";
 import { getUserState } from "./repositories/usersRepo.js";
 import { handlePasswordAttempt } from "./flows/loginFlow.js";
-import { handleRegionNameMessage, handleShopNameMessage } from "./flows/shopsFlow.js";
+import { handleRegionNameMessage, handleShopNameMessage, handleShopRenameMessage } from "./flows/shopsFlow.js";
 
 export function registerStateRouter(bot) {
   bot.on("message:text", async (ctx) => {
@@ -22,6 +22,8 @@ export function registerStateRouter(bot) {
       await handleRegionNameMessage(ctx);
     } else if (userState.state === States.AWAITING_SHOP_NAME) {
       await handleShopNameMessage(ctx, userState.data);
+    } else if (userState.state === States.AWAITING_SHOP_RENAME) {
+      await handleShopRenameMessage(ctx, userState.data);
     }
   });
 }

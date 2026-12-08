@@ -1,9 +1,17 @@
 // Callback handlers for the "Do'konlar" section: regions, the shops
 // within each one, paging, adding, and navigating back.
 import { isAdmin } from "../auth.js";
-import { TEXT } from "../ui/text.js";
 import { showControlPanel } from "../ui/panels.js";
-import { showRegionList, showShopList, startAddRegion, startAddShop } from "../flows/shopsFlow.js";
+import {
+  showRegionList,
+  showShopList,
+  showShopDetail,
+  startAddRegion,
+  startAddShop,
+  startRenameShop,
+  requestDeleteShop,
+  deleteShopConfirmed,
+} from "../flows/shopsFlow.js";
 import { ack } from "../utils.js";
 
 export function registerShopsHandlers(bot) {
@@ -49,12 +57,32 @@ export function registerShopsHandlers(bot) {
     await startAddShop(ctx, Number(ctx.match[1]));
   });
 
-  // Renaming/deleting an existing shop isn't built yet -- placeholder for now.
-  bot.callbackQuery(/^shop:\d+$/, async (ctx) => {
+  bot.callbackQuery(/^shop:(\d+)$/, async (ctx) => {
     await ack(ctx);
     if (!isAdmin(ctx.from.id)) return;
 
-    await ctx.reply(TEXT.menu.comingSoon);
+    await showShopDetail(ctx, Number(ctx.match[1]));
+  });
+
+  bot.callbackQuery(/^shop_rename:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await startRenameShop(ctx, Number(ctx.match[1]));
+  });
+
+  bot.callbackQuery(/^shop_delete:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await requestDeleteShop(ctx, Number(ctx.match[1]));
+  });
+
+  bot.callbackQuery(/^shop_delete_confirm:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await deleteShopConfirmed(ctx, Number(ctx.match[1]));
   });
 
   bot.callbackQuery("back_to_regions", async (ctx) => {

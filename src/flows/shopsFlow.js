@@ -1,13 +1,13 @@
 // The "Do'konlar" section: regions, and the shops within each one.
 import { TEXT } from "../ui/text.js";
-import { showRegionList, showShopList } from "../ui/panels.js";
+import { showRegionList, showShopList, showShopDetail, showShopDeleteConfirm } from "../ui/panels.js";
 import { listRegions, addRegion } from "../repositories/regionsRepo.js";
-import { listShopsByRegion, addShop } from "../repositories/shopsRepo.js";
+import { listShopsByRegion, addShop, getShopById, renameShop, deleteShop } from "../repositories/shopsRepo.js";
 import { setUserState, clearUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
 import { splitLines } from "../utils.js";
 
-export { showRegionList, showShopList };
+export { showRegionList, showShopList, showShopDetail };
 
 /** Starts the "add region" flow: asks for a name and waits for the reply. */
 export async function startAddRegion(ctx) {
@@ -78,4 +78,48 @@ export async function handleShopNameMessage(ctx, { regionId }) {
 
   await ctx.reply(TEXT.shops.shopsAdded(addedCount, names.length));
   await showShopList(ctx, regionId);
+}
+
+/** Starts the "rename shop" flow: asks for a new name and waits for the reply. */
+export async function startRenameShop(ctx, shopId) {
+  setUserState(ctx.from.id, States.AWAITING_SHOP_RENAME, { shopId });
+  await ctx.reply(TEXT.shops.promptShopRename);
+}
+
+/** Handles the new name sent while AWAITING_SHOP_RENAME. */
+export async function handleShopRenameMessage(ctx, { shopId }) {
+  const name = ctx.message.text.trim();
+  clearUserState(ctx.from.id);
+
+  if (!name) {
+    await ctx.reply(TEXT.shops.nameEmpty);
+    return;
+  }
+
+  if (!getShopById(shopId)) {
+    await ctx.reply(TEXT.shops.shopNotFound);
+    return;
+  }
+
+  renameShop(shopId, name);
+  await ctx.reply(TEXT.shops.shopRenamed);
+  await showShopDetail(ctx, shopId);
+}
+
+/** Shows the "are you sure?" screen before deleting a shop. */
+export async function requestDeleteShop(ctx, shopId) {
+  await showShopDeleteConfirm(ctx, shopId);
+}
+
+/** Actually deletes the shop once the admin confirmed. */
+export async function deleteShopConfirmed(ctx, shopId) {
+  const shop = getShopById(shopId);
+  if (!shop) {
+    await ctx.reply(TEXT.shops.shopNotFound);
+    return;
+  }
+
+  deleteShop(shopId);
+  await ctx.reply(TEXT.shops.shopDeleted);
+  await showShopList(ctx, shop.region_id);
 }
