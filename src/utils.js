@@ -1,4 +1,5 @@
 // Generic helpers shared across handlers.
+import { getSetupMessageId, setSetupMessageId } from "./repositories/usersRepo.js";
 
 /** Acknowledges a callback query so Telegram stops showing a loading spinner. */
 export async function ack(ctx) {
@@ -26,6 +27,26 @@ export async function showPanel(ctx, text, extra) {
   }
 
   return ctx.reply(text, extra);
+}
+
+/**
+ * Sends a group-setup status message (e.g. "add me to a group", "make
+ * me admin") to one user, deleting whichever status message we last
+ * sent them first -- so the chat shows only the current step instead of
+ * piling up every nudge along the way.
+ */
+export async function sendSetupMessage(api, userId, text, extra) {
+  const previousId = getSetupMessageId(userId);
+  if (previousId) {
+    try {
+      await api.deleteMessage(userId, previousId);
+    } catch {
+      // Too old to delete, or already gone -- not fatal.
+    }
+  }
+
+  const sent = await api.sendMessage(userId, text, extra);
+  setSetupMessageId(userId, sent.message_id);
 }
 
 /**

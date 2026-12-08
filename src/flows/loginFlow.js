@@ -8,6 +8,7 @@ import { showControlPanel } from "../ui/panels.js";
 import { addToGroupKeyboard } from "../ui/keyboards.js";
 import { setUserState, clearUserState } from "../repositories/usersRepo.js";
 import { getLinkedGroup } from "../repositories/groupRepo.js";
+import { sendSetupMessage } from "../utils.js";
 import { States } from "../states.js";
 
 /** Starts the flow: asks for the password and waits for the reply. */
@@ -37,11 +38,13 @@ export async function handlePasswordAttempt(ctx) {
   // admin gets the menu pushed to them automatically (see handlers/group.js).
   const group = getLinkedGroup();
   if (!group) {
-    await ctx.reply(TEXT.group.onboardingPrompt, { reply_markup: addToGroupKeyboard(ctx.me.username) });
+    await sendSetupMessage(ctx.api, ctx.from.id, TEXT.group.onboardingPrompt, {
+      reply_markup: addToGroupKeyboard(ctx.me.username),
+    });
     return;
   }
   if (!group.isAdmin) {
-    await ctx.reply(TEXT.group.awaitingAdminPrompt(group.title));
+    await sendSetupMessage(ctx.api, ctx.from.id, TEXT.group.awaitingAdminPrompt(group.title));
     return;
   }
 

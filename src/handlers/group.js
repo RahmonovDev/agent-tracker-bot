@@ -8,12 +8,16 @@ import { TEXT } from "../ui/text.js";
 import { controlPanelKeyboard, addToGroupKeyboard } from "../ui/keyboards.js";
 import { getLinkedGroup, setLinkedGroup, markGroupAdmin, clearLinkedGroup } from "../repositories/groupRepo.js";
 import { listAdminUserIds } from "../repositories/usersRepo.js";
+import { sendSetupMessage } from "../utils.js";
 
-/** Sends the same message (and optional keyboard) to every logged-in admin. */
+/**
+ * Sends a setup-status message to every logged-in admin, replacing
+ * whatever setup message each of them last got (see utils.js).
+ */
 async function notifyAdmins(ctx, text, keyboard) {
   for (const adminId of listAdminUserIds()) {
     try {
-      await ctx.api.sendMessage(adminId, text, keyboard ? { reply_markup: keyboard } : undefined);
+      await sendSetupMessage(ctx.api, adminId, text, keyboard ? { reply_markup: keyboard } : undefined);
     } catch {
       // An admin may have blocked the bot or never opened a private chat
       // with it -- not fatal, the others still get notified.
@@ -25,7 +29,7 @@ async function notifyAdmins(ctx, text, keyboard) {
 async function notifySetupComplete(ctx) {
   for (const adminId of listAdminUserIds()) {
     try {
-      await ctx.api.sendMessage(adminId, TEXT.group.setupComplete);
+      await sendSetupMessage(ctx.api, adminId, TEXT.group.setupComplete);
       await ctx.api.sendMessage(adminId, TEXT.menu.title, { reply_markup: controlPanelKeyboard() });
     } catch {
       // Same as above.

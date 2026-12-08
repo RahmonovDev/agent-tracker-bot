@@ -8,7 +8,8 @@ db.exec(`
     telegram_user_id INTEGER PRIMARY KEY,
     is_admin INTEGER NOT NULL DEFAULT 0,
     state TEXT,
-    state_data TEXT
+    state_data TEXT,
+    setup_message_id INTEGER
   )
 `);
 
@@ -16,6 +17,16 @@ db.exec(`
 // enforced that with this index. Multiple admins are allowed now, so
 // drop it if it's still there from an existing database file.
 db.exec(`DROP INDEX IF EXISTS idx_users_single_admin`);
+
+// Migration safety: older databases may have this table without the
+// setup_message_id column.
+const hasSetupMessageIdColumn = db
+  .prepare(`PRAGMA table_info(users)`)
+  .all()
+  .some((col) => col.name === "setup_message_id");
+if (!hasSetupMessageIdColumn) {
+  db.exec(`ALTER TABLE users ADD COLUMN setup_message_id INTEGER`);
+}
 
 /** @returns {boolean} true if this user currently has admin access. */
 export function isAdminUser(userId) {
@@ -59,4 +70,23 @@ export function setUserState(userId, state, data = null) {
 /** Clears a user's state, e.g. once a flow finishes or is abandoned. */
 export function clearUserState(userId) {
   db.prepare(`UPDATE users SET state = NULL, state_data = NULL WHERE telegram_user_id = ?`).run(userId);
+}
+
+/**
+ * The message id of the last "group setup status" message (e.g. "add me
+ * to a group", "make me admin") sent to this user, so it can be deleted
+ * once a newer status replaces it instead of piling up in the chat.
+ * @returns {number | undefined}
+ */
+export function getSetupMessageId(userId) {
+  const row = db.prepare(`SELECT setup_message_id FROM users WHERE telegram_user_id = ?`).get(userId);
+  return row?.setup_message_id ?? undefined;
+}
+
+/** Remembers the message id of the setup-status message just sent to this user. */
+export function setSetupMessageId(userId, messageId) {
+  db.prepare(
+    `INSERT INTO users (telegram_user_id, setup_message_id) VALUES (?, ?)
+     ON CONFLICT (telegram_user_id) DO UPDATE SET setup_message_id = excluded.setup_message_id`
+  ).run(userId, messageId);
 }
