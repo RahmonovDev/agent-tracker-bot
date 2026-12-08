@@ -111,3 +111,17 @@ export function groupChangeConfirmKeyboard() {
     .row()
     .text(TEXT.buttons.cancel, "menu_settings");
 }
+
+/**
+ * Lets the agent who posted the photos pick which shop they meant, when
+ * the caption matched more than one. The sender's id rides along in the
+ * callback data so handlers/visits.js can reject taps from anyone else
+ * in the group.
+ */
+export function shopPickKeyboard(shops, senderId) {
+  const keyboard = new InlineKeyboard();
+  for (const shop of shops) {
+    keyboard.text(shop.name, `visit_pick:${senderId}:${shop.id}`).row();
+  }
+  return keyboard;
+}

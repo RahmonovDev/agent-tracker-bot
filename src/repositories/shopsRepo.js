@@ -16,6 +16,11 @@ export function listShopsByRegion(regionId) {
     .all(regionId);
 }
 
+/** @returns {{ id: number, name: string }[]} every shop, regardless of region. */
+export function listAllShops() {
+  return db.prepare(`SELECT id, name FROM shops ORDER BY name COLLATE NOCASE`).all();
+}
+
 /** Creates a new shop in the given region and returns its id. */
 export function addShop(regionId, name) {
   const result = db.prepare(`INSERT INTO shops (region_id, name) VALUES (?, ?)`).run(regionId, name);

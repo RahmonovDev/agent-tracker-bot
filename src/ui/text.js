@@ -76,4 +76,17 @@ export const TEXT = {
     confirmChangeGroup: (title) => `Hozirda "${title}" guruhi ulangan. Almashtirasizmi?`,
     changeConfirmed: "Guruh ulanishi bekor qilindi. Meni yangi guruhga qo'shing.",
   },
+
+  visits: {
+    notEnoughPhotos: "❌ Tashrifni hisobga olish uchun kamida 4 ta rasm yuboring.",
+    noCaption: "❓ Iltimos, rasmlarga do'kon nomini caption qilib yozing.",
+    noMatch: (caption) => `❌ "${caption}" nomli do'kon topilmadi. Nomini tekshirib qayta urinib ko'ring.`,
+    pickShop: "Qaysi do'konni nazarda tutdingiz?",
+    notForYou: "Bu tanlov sizga tegishli emas.",
+    pickExpired: "Bu so'rov eskirgan. Rasmlarni qayta yuboring.",
+    duplicateBatch: "♻️ Bu rasmlar oldin hisobga olingan.",
+    alreadyVisitedToday: (shopName) =>
+      `♻️ Siz bugun "${shopName}" do'koniga allaqachon tashrif buyurgansiz. Qayta hisoblanmaydi.`,
+    success: (shopName, count) => `✅ ${shopName} — bugun ${count}-ta do'kon.`,
+  },
 };
