@@ -62,4 +62,20 @@ export const TEXT = {
     shopDeleted: "🗑 Do'kon o'chirildi.",
     shopNotFound: "❌ Do'kon topilmadi.",
   },
+
+  group: {
+    onboardingPrompt:
+      "🤖 Ishni boshlash uchun meni agentlar guruhiga a'zo sifatida qo'shing va admin qiling.\n\n" +
+      "Shuningdek, @BotFather'da ushbu bot uchun maxfiylik rejimini o'chiring: /setprivacy -> botni tanlang -> Disable. " +
+      "Aks holda men guruhdagi rasmlar tagidagi matnlarni ko'ra olmayman.\n\n" +
+      "Meni guruhga qo'shishingiz bilan avtomatik ulanaman.",
+    addGroup: "➕ Guruh qo'shish",
+    linkedTitle: (title) => `🔗 Ulangan guruh: ${title}`,
+    linkedAnnounce: (title) => `✅ Men "${title}" guruhiga ulandim.`,
+    adminAnnounce: "✅ Men ushbu guruhda admin qilib tayinlandim.",
+    changeGroup: "🔄 Guruhni almashtirish",
+    confirmChangeGroupButton: "✅ Ha, almashtirish",
+    confirmChangeGroup: (title) => `Hozirda "${title}" guruhi ulangan. Almashtirasizmi?`,
+    changeConfirmed: "Guruh ulanishi bekor qilindi. Meni yangi guruhga qo'shing.",
+  },
 };

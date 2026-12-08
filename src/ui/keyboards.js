@@ -86,3 +86,24 @@ export function shopDeleteConfirmKeyboard(shop) {
     .row()
     .text(TEXT.buttons.cancel, `shop:${shop.id}`);
 }
+
+/** The Settings screen: differs depending on whether a group is linked yet. */
+export function settingsKeyboard(group) {
+  const keyboard = new InlineKeyboard();
+
+  if (group) {
+    keyboard.text(TEXT.group.changeGroup, "group_change").row();
+  } else {
+    keyboard.text(TEXT.group.addGroup, "group_add").row();
+  }
+
+  return keyboard.text(TEXT.buttons.back, "back_to_menu");
+}
+
+/** Confirms replacing the linked group. Cancel goes back to the Settings screen. */
+export function groupChangeConfirmKeyboard() {
+  return new InlineKeyboard()
+    .text(TEXT.group.confirmChangeGroupButton, "group_change_confirm")
+    .row()
+    .text(TEXT.buttons.cancel, "menu_settings");
+}

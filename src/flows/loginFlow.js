@@ -6,6 +6,7 @@ import { login } from "../auth.js";
 import { TEXT } from "../ui/text.js";
 import { showControlPanel } from "../ui/panels.js";
 import { setUserState, clearUserState } from "../repositories/usersRepo.js";
+import { getLinkedGroup } from "../repositories/groupRepo.js";
 import { States } from "../states.js";
 
 /** Starts the flow: asks for the password and waits for the reply. */
@@ -28,5 +29,13 @@ export async function handlePasswordAttempt(ctx) {
   }
 
   await ctx.reply(ok ? TEXT.auth.loginSuccess : TEXT.auth.wrongPassword);
-  if (ok) await showControlPanel(ctx);
+  if (!ok) return;
+
+  // First-time setup: nudge the admin to link the agents' group before
+  // they do anything else, without blocking the rest of the menu.
+  if (!getLinkedGroup()) {
+    await ctx.reply(TEXT.group.onboardingPrompt);
+  }
+
+  await showControlPanel(ctx);
 }
