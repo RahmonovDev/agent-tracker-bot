@@ -55,3 +55,16 @@ export function regionsKeyboard(regions, page) {
 
   return keyboard;
 }
+
+/** The shop list screen for one region: a paginated grid, "add shop", then "back". */
+export function shopsKeyboard(shops, regionId, page) {
+  const { pageItems, page: currentPage, totalPages } = paginate(shops, page);
+
+  const keyboard = new InlineKeyboard();
+  addItemsGrid(keyboard, pageItems, (shop) => `shop:${shop.id}`);
+  addPageNavRow(keyboard, currentPage, totalPages, (p) => `shop_page:${regionId}:${p}`);
+  keyboard.text(TEXT.shops.addShop, `shop_add:${regionId}`).row();
+  keyboard.text(TEXT.buttons.back, "back_to_regions");
+
+  return keyboard;
+}

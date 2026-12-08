@@ -41,5 +41,14 @@ export const TEXT = {
       if (added === total) return `✅ ${added} ta hudud qo'shildi.`;
       return `✅ ${added} ta hudud qo'shildi. ${total - added} ta takrorlangani uchun o'tkazib yuborildi.`;
     },
+
+    shopsTitle: "Do'konlarni tanlang:",
+    addShop: "➕ Do'kon qo'shish",
+    promptShopName: "Do'kon nomini kiriting. Bir nechtasini qo'shish uchun har birini alohida qatorga yozing:",
+    shopsAdded: (added, total) => {
+      if (added === 0) return "♻️ Barchasi allaqachon mavjud edi.";
+      if (added === total) return `✅ ${added} ta do'kon qo'shildi.`;
+      return `✅ ${added} ta do'kon qo'shildi. ${total - added} ta takrorlangani uchun o'tkazib yuborildi.`;
+    },
   },
 };
