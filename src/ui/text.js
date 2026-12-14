@@ -74,7 +74,6 @@ export const TEXT = {
     changeGroup: "🔄 Guruhni almashtirish",
     confirmChangeGroupButton: "✅ Ha, almashtirish",
     confirmChangeGroup: (title) => `Hozirda "${title}" guruhi ulangan. Almashtirasizmi?`,
-    changeConfirmed: "Guruh ulanishi bekor qilindi. Meni yangi guruhga qo'shing.",
   },
 
   visits: {

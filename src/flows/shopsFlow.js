@@ -5,14 +5,14 @@ import { listRegions, addRegion } from "../repositories/regionsRepo.js";
 import { listShopsByRegion, addShop, getShopById, renameShop, deleteShop } from "../repositories/shopsRepo.js";
 import { setUserState, clearUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
-import { splitLines } from "../utils.js";
+import { splitLines, showPanel } from "../utils.js";
 
 export { showRegionList, showShopList, showShopDetail };
 
-/** Starts the "add region" flow: asks for a name and waits for the reply. */
+/** Starts the "add region" flow: edits the region list into a prompt and waits for the reply. */
 export async function startAddRegion(ctx) {
   setUserState(ctx.from.id, States.AWAITING_REGION_NAME);
-  await ctx.reply(TEXT.shops.promptRegionName);
+  await showPanel(ctx, TEXT.shops.promptRegionName);
 }
 
 /**
@@ -45,10 +45,10 @@ export async function handleRegionNameMessage(ctx) {
   await showRegionList(ctx);
 }
 
-/** Starts the "add shop" flow for one region: asks for a name and waits. */
+/** Starts the "add shop" flow for one region: edits the shop list into a prompt and waits. */
 export async function startAddShop(ctx, regionId) {
   setUserState(ctx.from.id, States.AWAITING_SHOP_NAME, { regionId });
-  await ctx.reply(TEXT.shops.promptShopName);
+  await showPanel(ctx, TEXT.shops.promptShopName);
 }
 
 /**
@@ -80,10 +80,10 @@ export async function handleShopNameMessage(ctx, { regionId }) {
   await showShopList(ctx, regionId);
 }
 
-/** Starts the "rename shop" flow: asks for a new name and waits for the reply. */
+/** Starts the "rename shop" flow: edits the shop's detail screen into a prompt and waits. */
 export async function startRenameShop(ctx, shopId) {
   setUserState(ctx.from.id, States.AWAITING_SHOP_RENAME, { shopId });
-  await ctx.reply(TEXT.shops.promptShopRename);
+  await showPanel(ctx, TEXT.shops.promptShopRename);
 }
 
 /** Handles the new name sent while AWAITING_SHOP_RENAME. */
