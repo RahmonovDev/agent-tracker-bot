@@ -14,7 +14,7 @@ import {
   agentListKeyboard,
   agentDetailKeyboard,
 } from "./keyboards.js";
-import { showPanel, buildMessageLink } from "../utils.js";
+import { showPanel, buildMessageLink, escapeHtml } from "../utils.js";
 import { listRegions, getRegionById } from "../repositories/regionsRepo.js";
 import { listShopsByRegion, getShopById, countActiveShopsByRegion } from "../repositories/shopsRepo.js";
 import { getLinkedGroup } from "../repositories/groupRepo.js";
@@ -124,7 +124,7 @@ export async function showGroupChangeConfirm(ctx) {
  * count for that same day on the label) leading to that agent's detail
  * screen.
  */
-export async function showReportsOverview(ctx, visitDate = todayInTashkent(), page = 1) {
+export async function showReportsOverview(ctx, visitDate = todayInTashkent()) {
   const regions = getRegionProgress(visitDate);
   const agents = getAgentProgress(visitDate);
 
@@ -134,13 +134,16 @@ export async function showReportsOverview(ctx, visitDate = todayInTashkent(), pa
   const agentsText = agents.length ? TEXT.reports.agentsIntro : TEXT.reports.noAgents;
 
   const text = `${TEXT.reports.title(formatDateLabel(visitDate))}\n\n${regionsText}\n\n${agentsText}`;
-  await showPanel(ctx, text, { reply_markup: agentListKeyboard(agents, visitDate, page) });
+  await showPanel(ctx, text, { reply_markup: agentListKeyboard(agents, visitDate) });
 }
 
 /**
  * One agent's visits on one day, reached by tapping their name in the
  * Reports overview. The date-nav buttons re-render this same screen for
- * a different day.
+ * a different day. Uses HTML formatting so each visit's link can be a
+ * short "🔗 Rasm" instead of a long raw URL -- agent.name and shopName
+ * come from Telegram display names / admin-typed shop names, so they're
+ * escaped before going into the HTML text.
  * @returns {boolean} false if the agent no longer exists.
  */
 export async function showAgentDetail(ctx, agentId, visitDate) {
@@ -154,12 +157,16 @@ export async function showAgentDetail(ctx, agentId, visitDate) {
   const visitsText = visits.length
     ? visits
         .map((v) =>
-          TEXT.reports.visitLine(v.shopName, formatTimeInTashkent(v.createdAt), buildMessageLink(v.chatId, v.messageId))
+          TEXT.reports.visitLine(
+            escapeHtml(v.shopName),
+            formatTimeInTashkent(v.createdAt),
+            buildMessageLink(v.chatId, v.messageId)
+          )
         )
         .join("\n\n")
     : TEXT.reports.noVisitsOnDate;
 
-  const text = `${TEXT.reports.agentDetailTitle(agent.name, formatDateLabel(visitDate))}\n\n${visitsText}`;
-  await showPanel(ctx, text, { reply_markup: agentDetailKeyboard(agentId, visitDate) });
+  const text = `${TEXT.reports.agentDetailTitle(escapeHtml(agent.name), formatDateLabel(visitDate))}\n\n${visitsText}`;
+  await showPanel(ctx, text, { reply_markup: agentDetailKeyboard(agentId, visitDate), parse_mode: "HTML" });
   return true;
 }

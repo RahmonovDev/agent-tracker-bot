@@ -160,17 +160,16 @@ function addDateNavRow(keyboard, visitDate, dateCallback) {
 }
 
 /**
- * The Reports overview: switch days, a paginated grid of agents (their
- * shop count for that day on each), then "back".
+ * The Reports overview: every agent as a button (their shop count for
+ * that day on each, no pagination -- the list is short enough to show
+ * in full), then switch days, then "back".
  */
-export function agentListKeyboard(agents, visitDate, page) {
+export function agentListKeyboard(agents, visitDate) {
   const items = agents.map((a) => ({ id: a.agentId, name: TEXT.reports.agentButtonLabel(a.agentName, a.visitedShops) }));
-  const { pageItems, page: currentPage, totalPages } = paginate(items, page);
 
   const keyboard = new InlineKeyboard();
+  addItemsGrid(keyboard, items, (item) => `agent:${item.id}:${visitDate}`);
   addDateNavRow(keyboard, visitDate, (date) => `reports_date:${date}`);
-  addItemsGrid(keyboard, pageItems, (item) => `agent:${item.id}:${visitDate}`);
-  addPageNavRow(keyboard, currentPage, totalPages, (p) => `agents_page:${visitDate}:${p}`);
   keyboard.text(TEXT.buttons.back, "back_to_menu");
 
   return keyboard;

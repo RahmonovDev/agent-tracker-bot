@@ -72,3 +72,13 @@ export function buildMessageLink(chatId, messageId) {
   if (!match) return undefined;
   return `https://t.me/c/${match[1]}/${messageId}`;
 }
+
+/**
+ * Escapes text headed into an HTML-formatted message. Needed anywhere a
+ * Telegram display name or an admin-typed shop/region name gets
+ * interpolated into a `parse_mode: "HTML"` message, since both are
+ * free text that could otherwise contain `<`, `>`, or `&`.
+ */
+export function escapeHtml(text) {
+  return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}

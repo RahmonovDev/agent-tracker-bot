@@ -18,13 +18,6 @@ export function registerReportsHandlers(bot) {
     await showReportsOverview(ctx, ctx.match[1]);
   });
 
-  bot.callbackQuery(/^agents_page:(\d{4}-\d{2}-\d{2}):(\d+)$/, async (ctx) => {
-    await ack(ctx);
-    if (!isAdmin(ctx.from.id)) return;
-
-    await showReportsOverview(ctx, ctx.match[1], Number(ctx.match[2]));
-  });
-
   bot.callbackQuery(/^agent:(\d+):(\d{4}-\d{2}-\d{2})$/, async (ctx) => {
     await ack(ctx);
     if (!isAdmin(ctx.from.id)) return;
