@@ -11,6 +11,7 @@ import {
   startRenameShop,
   requestDeleteShop,
   deleteShopConfirmed,
+  cancelPrompt,
 } from "../flows/shopsFlow.js";
 import { ack } from "../utils.js";
 
@@ -97,6 +98,13 @@ export function registerShopsHandlers(bot) {
     if (!isAdmin(ctx.from.id)) return;
 
     await showControlPanel(ctx);
+  });
+
+  bot.callbackQuery("cancel_prompt", async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await cancelPrompt(ctx);
   });
 
   // The page indicator button (e.g. "2/5") does nothing on its own.

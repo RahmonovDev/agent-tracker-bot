@@ -1,9 +1,10 @@
 // The "Do'konlar" section: regions, and the shops within each one.
 import { TEXT } from "../ui/text.js";
 import { showRegionList, showShopList, showShopDetail, showShopDeleteConfirm } from "../ui/panels.js";
+import { cancelKeyboard } from "../ui/keyboards.js";
 import { listRegions, addRegion } from "../repositories/regionsRepo.js";
 import { listShopsByRegion, addShop, getShopById, renameShop, deleteShop } from "../repositories/shopsRepo.js";
-import { setUserState, clearUserState } from "../repositories/usersRepo.js";
+import { setUserState, clearUserState, getUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
 import { splitLines, showPanel } from "../utils.js";
 
@@ -12,7 +13,7 @@ export { showRegionList, showShopList, showShopDetail };
 /** Starts the "add region" flow: edits the region list into a prompt and waits for the reply. */
 export async function startAddRegion(ctx) {
   setUserState(ctx.from.id, States.AWAITING_REGION_NAME);
-  await showPanel(ctx, TEXT.shops.promptRegionName);
+  await showPanel(ctx, TEXT.shops.promptRegionName, { reply_markup: cancelKeyboard() });
 }
 
 /**
@@ -48,7 +49,7 @@ export async function handleRegionNameMessage(ctx) {
 /** Starts the "add shop" flow for one region: edits the shop list into a prompt and waits. */
 export async function startAddShop(ctx, regionId) {
   setUserState(ctx.from.id, States.AWAITING_SHOP_NAME, { regionId });
-  await showPanel(ctx, TEXT.shops.promptShopName);
+  await showPanel(ctx, TEXT.shops.promptShopName, { reply_markup: cancelKeyboard() });
 }
 
 /**
@@ -83,7 +84,21 @@ export async function handleShopNameMessage(ctx, { regionId }) {
 /** Starts the "rename shop" flow: edits the shop's detail screen into a prompt and waits. */
 export async function startRenameShop(ctx, shopId) {
   setUserState(ctx.from.id, States.AWAITING_SHOP_RENAME, { shopId });
-  await showPanel(ctx, TEXT.shops.promptShopRename);
+  await showPanel(ctx, TEXT.shops.promptShopRename, { reply_markup: cancelKeyboard() });
+}
+
+/** Cancels whichever "type a name" prompt is pending and goes back to where it was started from. */
+export async function cancelPrompt(ctx) {
+  const userState = getUserState(ctx.from.id);
+  clearUserState(ctx.from.id);
+
+  if (userState?.state === States.AWAITING_SHOP_NAME) {
+    await showShopList(ctx, userState.data.regionId);
+  } else if (userState?.state === States.AWAITING_SHOP_RENAME) {
+    await showShopDetail(ctx, userState.data.shopId);
+  } else {
+    await showRegionList(ctx);
+  }
 }
 
 /** Handles the new name sent while AWAITING_SHOP_RENAME. */

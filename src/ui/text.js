@@ -33,6 +33,7 @@ export const TEXT = {
     delete: "🗑 O'chirish",
     confirmDelete: "🗑 Ha, o'chirish",
     cancel: "❌ Yo'q",
+    cancelPrompt: "❌ Bekor qilish",
   },
 
   shops: {

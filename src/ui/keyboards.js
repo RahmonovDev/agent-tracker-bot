@@ -87,6 +87,11 @@ export function shopDeleteConfirmKeyboard(shop) {
     .text(TEXT.buttons.cancel, `shop:${shop.id}`);
 }
 
+/** Shown on a "type a name" prompt, so there's a way back without typing anything. */
+export function cancelKeyboard() {
+  return new InlineKeyboard().text(TEXT.buttons.cancelPrompt, "cancel_prompt");
+}
+
 /**
  * Opens Telegram's own "choose a group" picker and adds this bot to
  * whichever one the admin selects -- no typing or searching needed.
