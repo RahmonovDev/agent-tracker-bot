@@ -9,6 +9,7 @@ db.exec(`
     is_admin INTEGER NOT NULL DEFAULT 0,
     state TEXT,
     state_data TEXT,
+    state_set_at INTEGER,
     setup_message_id INTEGER
   )
 `);
@@ -18,15 +19,18 @@ db.exec(`
 // drop it if it's still there from an existing database file.
 db.exec(`DROP INDEX IF EXISTS idx_users_single_admin`);
 
-// Migration safety: older databases may have this table without the
-// setup_message_id column.
-const hasSetupMessageIdColumn = db
-  .prepare(`PRAGMA table_info(users)`)
-  .all()
-  .some((col) => col.name === "setup_message_id");
-if (!hasSetupMessageIdColumn) {
+// Migration safety: older databases may be missing columns added later.
+const existingColumns = new Set(db.prepare(`PRAGMA table_info(users)`).all().map((col) => col.name));
+if (!existingColumns.has("setup_message_id")) {
   db.exec(`ALTER TABLE users ADD COLUMN setup_message_id INTEGER`);
 }
+if (!existingColumns.has("state_set_at")) {
+  db.exec(`ALTER TABLE users ADD COLUMN state_set_at INTEGER`);
+}
+
+// A pending flow (e.g. "waiting for a region name") that's been sitting
+// unanswered this long is treated as abandoned rather than acted on.
+const STATE_TTL_MS = 10 * 60 * 1000;
 
 /** @returns {boolean} true if this user currently has admin access. */
 export function isAdminUser(userId) {
@@ -52,24 +56,37 @@ export function listAdminUserIds() {
   return db.prepare(`SELECT telegram_user_id FROM users WHERE is_admin = 1`).all().map((row) => row.telegram_user_id);
 }
 
-/** @returns {{ state: string, data: any } | undefined} */
+/**
+ * @returns {{ state: string, data: any } | undefined} undefined if there's
+ * no pending state, or if there was one but it's older than STATE_TTL_MS
+ * (abandoned -- cleared on read instead of being acted on).
+ */
 export function getUserState(userId) {
-  const row = db.prepare(`SELECT state, state_data FROM users WHERE telegram_user_id = ?`).get(userId);
+  const row = db.prepare(`SELECT state, state_data, state_set_at FROM users WHERE telegram_user_id = ?`).get(userId);
   if (!row || !row.state) return undefined;
+
+  if (row.state_set_at && Date.now() - row.state_set_at > STATE_TTL_MS) {
+    clearUserState(userId);
+    return undefined;
+  }
+
   return { state: row.state, data: row.state_data ? JSON.parse(row.state_data) : null };
 }
 
 /** Sets (or replaces) a user's current state. */
 export function setUserState(userId, state, data = null) {
   db.prepare(
-    `INSERT INTO users (telegram_user_id, state, state_data) VALUES (?, ?, ?)
-     ON CONFLICT (telegram_user_id) DO UPDATE SET state = excluded.state, state_data = excluded.state_data`
-  ).run(userId, state, data ? JSON.stringify(data) : null);
+    `INSERT INTO users (telegram_user_id, state, state_data, state_set_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT (telegram_user_id) DO UPDATE SET
+       state = excluded.state, state_data = excluded.state_data, state_set_at = excluded.state_set_at`
+  ).run(userId, state, data ? JSON.stringify(data) : null, Date.now());
 }
 
 /** Clears a user's state, e.g. once a flow finishes or is abandoned. */
 export function clearUserState(userId) {
-  db.prepare(`UPDATE users SET state = NULL, state_data = NULL WHERE telegram_user_id = ?`).run(userId);
+  db.prepare(`UPDATE users SET state = NULL, state_data = NULL, state_set_at = NULL WHERE telegram_user_id = ?`).run(
+    userId
+  );
 }
 
 /**
