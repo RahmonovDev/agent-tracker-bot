@@ -4,9 +4,16 @@
 // "waiting for the next shop name") plug in here the same way: add a
 // case below, a constant in src/states.js, and a handler in src/flows/.
 import { States } from "./states.js";
-import { getUserState } from "./repositories/usersRepo.js";
+import { getUserState, clearUserState } from "./repositories/usersRepo.js";
+import { isAdmin } from "./auth.js";
 import { handlePasswordAttempt } from "./flows/loginFlow.js";
 import { handleRegionNameMessage, handleShopNameMessage, handleShopRenameMessage } from "./flows/shopsFlow.js";
+
+// Starting one of these flows requires admin (checked by the button that
+// starts it), but admin status can change before the reply actually
+// arrives -- e.g. the admin logs out mid-flow. Re-check here too, so a
+// stale pending action can't still mutate data once they're no longer admin.
+const ADMIN_ONLY_STATES = new Set([States.AWAITING_REGION_NAME, States.AWAITING_SHOP_NAME, States.AWAITING_SHOP_RENAME]);
 
 export function registerStateRouter(bot) {
   bot.on("message:text", async (ctx) => {
@@ -15,6 +22,11 @@ export function registerStateRouter(bot) {
 
     const userState = getUserState(ctx.from.id);
     if (!userState) return;
+
+    if (ADMIN_ONLY_STATES.has(userState.state) && !isAdmin(ctx.from.id)) {
+      clearUserState(ctx.from.id);
+      return;
+    }
 
     if (userState.state === States.AWAITING_PASSWORD) {
       await handlePasswordAttempt(ctx);

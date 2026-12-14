@@ -9,6 +9,7 @@ import { controlPanelKeyboard, addToGroupKeyboard } from "../ui/keyboards.js";
 import { getLinkedGroup, setLinkedGroup, markGroupAdmin, clearLinkedGroup } from "../repositories/groupRepo.js";
 import { listAdminUserIds } from "../repositories/usersRepo.js";
 import { sendSetupMessage } from "../utils.js";
+import { isAdmin } from "../auth.js";
 
 /**
  * Sends a setup-status message to every logged-in admin, replacing
@@ -66,6 +67,18 @@ export function registerGroupHandlers(bot) {
     // replace the real group.
     if (wasOutside && !nowOutside) {
       if (linked) return;
+
+      // A bot's username is public, so anyone can find and add it to
+      // their own group. Only accept the link if whoever added it is
+      // actually a logged-in admin -- otherwise leave, don't link.
+      if (!isAdmin(update.from.id)) {
+        try {
+          await ctx.api.leaveChat(chat.id);
+        } catch {
+          // Not fatal if we can't leave for some reason.
+        }
+        return;
+      }
 
       setLinkedGroup(chat.id, chat.title);
       if (nowAdmin) {

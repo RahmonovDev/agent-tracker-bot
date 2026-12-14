@@ -2,7 +2,7 @@
 // user sends next. Split in two because they happen on different kinds
 // of update (a command, then a plain text message) -- handlers/login.js
 // and stateRouter.js each trigger one half of this same flow.
-import { login } from "../auth.js";
+import { login, isLoginLocked } from "../auth.js";
 import { TEXT } from "../ui/text.js";
 import { showControlPanel } from "../ui/panels.js";
 import { addToGroupKeyboard } from "../ui/keyboards.js";
@@ -20,6 +20,10 @@ export async function requestPassword(ctx) {
 /** Handles the password the user sends while AWAITING_PASSWORD. */
 export async function handlePasswordAttempt(ctx) {
   const password = ctx.message.text.trim();
+  // Checked before the attempt: if this is the attempt that newly trips
+  // the lockout, they still get the normal "wrong password" reply for it,
+  // and only hear about the lockout on the next try.
+  const wasLockedAlready = isLoginLocked(ctx.from.id);
   const ok = login(ctx.from.id, password);
   clearUserState(ctx.from.id);
 
@@ -28,6 +32,11 @@ export async function handlePasswordAttempt(ctx) {
     await ctx.deleteMessage();
   } catch {
     // Not fatal if this fails (e.g. message already too old to delete).
+  }
+
+  if (!ok && wasLockedAlready) {
+    await ctx.reply(TEXT.auth.loginLocked);
+    return;
   }
 
   await ctx.reply(ok ? TEXT.auth.loginSuccess : TEXT.auth.wrongPassword);

@@ -9,11 +9,10 @@ export const TEXT = {
   auth: {
     promptPassword: "🔐 Parolni kiriting:",
     wrongPassword: "❌ Noto'g'ri parol.",
+    loginLocked: "⏳ Juda ko'p noto'g'ri urinish. Birozdan so'ng qayta urinib ko'ring.",
     loginSuccess: "✅ Admin sifatida tizimga kirdingiz.",
     logoutSuccess: "👋 Tizimdan chiqdingiz.",
     logoutNotLoggedIn: "Siz tizimga kirmagansiz.",
-    whoamiAdmin: "Siz admin sifatida tizimga kirgansiz.",
-    whoamiNotAdmin: "Siz tizimga kirmagansiz.",
   },
 
   menu: {
