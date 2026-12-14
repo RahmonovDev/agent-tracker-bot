@@ -34,6 +34,7 @@ export const TEXT = {
     confirmDelete: "🗑 Ha, o'chirish",
     cancel: "❌ Yo'q",
     cancelPrompt: "❌ Bekor qilish",
+    noneOfThese: "❌ Hech biri emas",
   },
 
   shops: {
@@ -86,10 +87,11 @@ export const TEXT = {
   },
 
   visits: {
-    notEnoughPhotos: "❌ Tashrifni hisobga olish uchun kamida 4 ta rasm yuboring.",
+    notEnoughPhotos: "❌ Tashrifni hisobga olish uchun kamida 4 ta rasmni BITTA albom qilib, birga yuboring.",
     noCaption: "❓ Iltimos, rasmlarga do'kon nomini caption qilib yozing.",
     noMatch: (caption) => `❌ "${caption}" nomli do'kon topilmadi. Nomini tekshirib qayta urinib ko'ring.`,
     pickShop: "Qaysi do'konni nazarda tutdingiz?",
+    pickNone: "❌ Do'kon topilmadi. Caption'ni tekshirib, rasmlarni qaytadan yuboring.",
     notForYou: "Bu tanlov sizga tegishli emas.",
     pickExpired: "Bu so'rov eskirgan. Rasmlarni qayta yuboring.",
     duplicateBatch: "♻️ Bu rasmlar oldin hisobga olingan.",

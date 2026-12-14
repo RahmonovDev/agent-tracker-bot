@@ -130,15 +130,17 @@ export function groupChangeConfirmKeyboard() {
 }
 
 /**
- * Lets the agent who posted the photos pick which shop they meant, when
- * the caption matched more than one. The sender's id rides along in the
- * callback data so handlers/visits.js can reject taps from anyone else
- * in the group.
+ * Lets the agent who posted the photos confirm which shop they meant
+ * (shown even for a single match, so a confident-but-wrong fuzzy match
+ * still needs the agent's OK), plus a "none of these" way out for a
+ * mistyped caption. The sender's id rides along in the callback data so
+ * handlers/visits.js can reject taps from anyone else in the group.
  */
 export function shopPickKeyboard(shops, senderId) {
   const keyboard = new InlineKeyboard();
   for (const shop of shops) {
     keyboard.text(shop.name, `visit_pick:${senderId}:${shop.id}`).row();
   }
+  keyboard.text(TEXT.buttons.noneOfThese, `visit_pick_none:${senderId}`);
   return keyboard;
 }

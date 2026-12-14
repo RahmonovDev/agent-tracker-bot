@@ -6,7 +6,7 @@
 //
 // A photo sent by itself (no media_group_id) is its own one-message
 // batch, finalized right away -- there's nothing else to wait for.
-const BATCH_WINDOW_MS = 2000;
+const BATCH_WINDOW_MS = 6000;
 const pendingBatches = new Map(); // media_group_id -> { messages, ctx, timer }
 
 /**
