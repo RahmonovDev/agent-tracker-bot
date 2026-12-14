@@ -103,6 +103,10 @@ export const TEXT = {
     noRegions: "Hozircha faol hudud yo'q.",
     noAgents: "Hozircha hech qanday agent yo'q.",
     regionLine: (name, visited, total) => `${name}: ${visited}/${total} do'kon`,
-    agentLine: (name, count) => `${name} — ${count}`,
+    agentButtonLabel: (name, count) => `${name} (${count})`,
+    agentDetailTitle: (name, dateLabel) => `👤 ${name} — ${dateLabel}`,
+    agentNotFound: "❌ Agent topilmadi.",
+    noVisitsOnDate: "Bu kunda hech qanday tashrif yo'q.",
+    visitLine: (shopName, time, link) => (link ? `🏪 ${shopName} — ${time}\n${link}` : `🏪 ${shopName} — ${time}`),
   },
 };

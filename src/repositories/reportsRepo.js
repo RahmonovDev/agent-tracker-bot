@@ -46,3 +46,24 @@ export function getAgentProgress(visitDate) {
     )
     .all(visitDate);
 }
+
+/**
+ * @param {number} agentId
+ * @param {string} visitDate - "YYYY-MM-DD".
+ * @returns {{ shopName: string, chatId: number, messageId: number, createdAt: string }[]}
+ * One agent's visits on one day, in the order they happened. Deliberately
+ * joins shops without filtering is_deleted -- a visit to a since-deleted
+ * shop should still show that shop's name here, since the visit itself
+ * already happened.
+ */
+export function getAgentVisitsOnDate(agentId, visitDate) {
+  return db
+    .prepare(
+      `SELECT s.name AS shopName, v.chat_id AS chatId, v.message_id AS messageId, v.created_at AS createdAt
+       FROM visits v
+       JOIN shops s ON s.id = v.shop_id
+       WHERE v.agent_id = ? AND v.visit_date = ?
+       ORDER BY v.created_at ASC`
+    )
+    .all(agentId, visitDate);
+}

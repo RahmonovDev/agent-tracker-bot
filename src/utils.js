@@ -59,3 +59,16 @@ export function splitLines(text) {
     .map((line) => line.trim())
     .filter(Boolean);
 }
+
+/**
+ * A link that jumps straight to one message in a group, for reports to
+ * point back at the original proof photo. Only works for supergroups
+ * (internal id starting with "-100", which every active group with a
+ * bot admin ends up as) -- returns undefined otherwise rather than a
+ * broken link.
+ */
+export function buildMessageLink(chatId, messageId) {
+  const match = String(chatId).match(/^-100(\d+)$/);
+  if (!match) return undefined;
+  return `https://t.me/c/${match[1]}/${messageId}`;
+}

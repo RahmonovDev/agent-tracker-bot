@@ -3,6 +3,7 @@
 import { InlineKeyboard } from "grammy";
 import { TEXT } from "./text.js";
 import { PAGE_SIZE } from "../constants.js";
+import { shiftDate, formatDateLabel, todayInTashkent } from "../dateUtils.js";
 
 export function controlPanelKeyboard() {
   return new InlineKeyboard()
@@ -10,11 +11,6 @@ export function controlPanelKeyboard() {
     .text(TEXT.menu.reports, "menu_reports")
     .row()
     .text(TEXT.menu.settings, "menu_settings");
-}
-
-/** The Reports overview screen: just a way back to the menu for now. */
-export function reportsKeyboard() {
-  return new InlineKeyboard().text(TEXT.buttons.back, "back_to_menu");
 }
 
 /**
@@ -146,5 +142,37 @@ export function shopPickKeyboard(shops, senderId) {
     keyboard.text(shop.name, `visit_pick:${senderId}:${shop.id}`).row();
   }
   keyboard.text(TEXT.buttons.noneOfThese, `visit_pick_none:${senderId}`);
+  return keyboard;
+}
+
+/** Adds a "◀️ · DD.MM.YYYY · ▶️" row, omitting "▶️" once the date reaches today. */
+function addDateNavRow(keyboard, agentId, visitDate) {
+  keyboard.text(TEXT.buttons.prevPage, `agent:${agentId}:${shiftDate(visitDate, -1)}`);
+  keyboard.text(formatDateLabel(visitDate), "noop");
+  if (visitDate < todayInTashkent()) {
+    keyboard.text(TEXT.buttons.nextPage, `agent:${agentId}:${shiftDate(visitDate, 1)}`);
+  }
+  keyboard.row();
+}
+
+/** The Reports overview: a paginated grid of agents (today's shop count on each), then "back". */
+export function agentListKeyboard(agents, page) {
+  const items = agents.map((a) => ({ id: a.agentId, name: TEXT.reports.agentButtonLabel(a.agentName, a.visitedShops) }));
+  const { pageItems, page: currentPage, totalPages } = paginate(items, page);
+  const visitDate = todayInTashkent();
+
+  const keyboard = new InlineKeyboard();
+  addItemsGrid(keyboard, pageItems, (item) => `agent:${item.id}:${visitDate}`);
+  addPageNavRow(keyboard, currentPage, totalPages, (p) => `agents_page:${p}`);
+  keyboard.text(TEXT.buttons.back, "back_to_menu");
+
+  return keyboard;
+}
+
+/** One agent's detail screen: switch days, then back to the Reports overview. */
+export function agentDetailKeyboard(agentId, visitDate) {
+  const keyboard = new InlineKeyboard();
+  addDateNavRow(keyboard, agentId, visitDate);
+  keyboard.text(TEXT.buttons.back, "back_to_reports");
   return keyboard;
 }

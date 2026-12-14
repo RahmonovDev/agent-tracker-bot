@@ -11,14 +11,16 @@ import {
   regionDeleteConfirmKeyboard,
   settingsKeyboard,
   groupChangeConfirmKeyboard,
-  reportsKeyboard,
+  agentListKeyboard,
+  agentDetailKeyboard,
 } from "./keyboards.js";
-import { showPanel } from "../utils.js";
+import { showPanel, buildMessageLink } from "../utils.js";
 import { listRegions, getRegionById } from "../repositories/regionsRepo.js";
 import { listShopsByRegion, getShopById, countActiveShopsByRegion } from "../repositories/shopsRepo.js";
 import { getLinkedGroup } from "../repositories/groupRepo.js";
-import { getRegionProgress, getAgentProgress } from "../repositories/reportsRepo.js";
-import { todayInTashkent } from "../dateUtils.js";
+import { getRegionProgress, getAgentProgress, getAgentVisitsOnDate } from "../repositories/reportsRepo.js";
+import { getAgent } from "../repositories/agentsRepo.js";
+import { todayInTashkent, formatDateLabel, formatTimeInTashkent } from "../dateUtils.js";
 
 /** The admin's main menu, shown after /login succeeds. */
 export async function showControlPanel(ctx) {
@@ -116,8 +118,12 @@ export async function showGroupChangeConfirm(ctx) {
   await showPanel(ctx, TEXT.group.confirmChangeGroup(group.title), { reply_markup: groupChangeConfirmKeyboard() });
 }
 
-/** The Reports overview: today's region progress and each agent's shop count. */
-export async function showReportsOverview(ctx) {
+/**
+ * The Reports overview: today's region progress as text, then every
+ * agent as a tappable button (their shop count on the label) leading
+ * to that agent's detail screen.
+ */
+export async function showReportsOverview(ctx, page = 1) {
   const visitDate = todayInTashkent();
   const regions = getRegionProgress(visitDate);
   const agents = getAgentProgress(visitDate);
@@ -125,10 +131,35 @@ export async function showReportsOverview(ctx) {
   const regionsText = regions.length
     ? regions.map((r) => TEXT.reports.regionLine(r.regionName, r.visitedShops, r.totalShops)).join("\n")
     : TEXT.reports.noRegions;
-  const agentsText = agents.length
-    ? agents.map((a) => TEXT.reports.agentLine(a.agentName, a.visitedShops)).join("\n")
-    : TEXT.reports.noAgents;
+  const agentsNote = agents.length ? "" : `\n\n${TEXT.reports.noAgents}`;
 
-  const text = `${TEXT.reports.title}\n\n${regionsText}\n\n${agentsText}`;
-  await showPanel(ctx, text, { reply_markup: reportsKeyboard() });
+  const text = `${TEXT.reports.title}\n\n${regionsText}${agentsNote}`;
+  await showPanel(ctx, text, { reply_markup: agentListKeyboard(agents, page) });
+}
+
+/**
+ * One agent's visits on one day, reached by tapping their name in the
+ * Reports overview. The date-nav buttons re-render this same screen for
+ * a different day.
+ * @returns {boolean} false if the agent no longer exists.
+ */
+export async function showAgentDetail(ctx, agentId, visitDate) {
+  const agent = getAgent(agentId);
+  if (!agent) {
+    await ctx.reply(TEXT.reports.agentNotFound);
+    return false;
+  }
+
+  const visits = getAgentVisitsOnDate(agentId, visitDate);
+  const visitsText = visits.length
+    ? visits
+        .map((v) =>
+          TEXT.reports.visitLine(v.shopName, formatTimeInTashkent(v.createdAt), buildMessageLink(v.chatId, v.messageId))
+        )
+        .join("\n\n")
+    : TEXT.reports.noVisitsOnDate;
+
+  const text = `${TEXT.reports.agentDetailTitle(agent.name, formatDateLabel(visitDate))}\n\n${visitsText}`;
+  await showPanel(ctx, text, { reply_markup: agentDetailKeyboard(agentId, visitDate) });
+  return true;
 }
