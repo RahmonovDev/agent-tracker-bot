@@ -29,5 +29,13 @@ bot.catch((err) => {
   console.error("Bot error:", err);
 });
 
+// Last-resort safety net: code that runs outside grammY's own update
+// handling (photoBatcher's setTimeout, the cron job) already catches
+// its own errors, but this stops anything missed there from crashing
+// the whole bot instead of just logging it.
+process.on("unhandledRejection", (err) => {
+  console.error("Unhandled rejection:", err);
+});
+
 bot.start();
 console.log("Bot started.");

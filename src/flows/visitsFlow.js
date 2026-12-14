@@ -27,47 +27,57 @@ async function deletePickerMessage(ctx) {
   }
 }
 
-/** Handles one finished batch of photos (see photoBatcher.js). */
+/**
+ * Handles one finished batch of photos (see photoBatcher.js). Wrapped in
+ * its own try/catch because photoBatcher.js calls this from a bare
+ * setTimeout, outside grammY's own update-handling chain -- without
+ * this, a failed reply (e.g. a network blip) would become an unhandled
+ * promise rejection and crash the whole bot, not just this one batch.
+ */
 export async function handlePhotoBatch(messages, ctx) {
-  const senderId = ctx.from.id;
-  const senderName = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(" ");
-  ensureAgent(senderId, senderName);
+  try {
+    const senderId = ctx.from.id;
+    const senderName = [ctx.from.first_name, ctx.from.last_name].filter(Boolean).join(" ");
+    ensureAgent(senderId, senderName);
 
-  if (messages.length < MIN_PHOTOS_PER_VISIT) {
-    await replyTo(ctx, TEXT.visits.notEnoughPhotos, messages[0].message_id);
-    return;
+    if (messages.length < MIN_PHOTOS_PER_VISIT) {
+      await replyTo(ctx, TEXT.visits.notEnoughPhotos, messages[0].message_id);
+      return;
+    }
+
+    // Telegram only attaches the caption to one message of the album.
+    const captionMessage = messages.find((message) => message.caption);
+    if (!captionMessage) {
+      await replyTo(ctx, TEXT.visits.noCaption, messages[0].message_id);
+      return;
+    }
+
+    const caption = captionMessage.caption.trim();
+    const matches = matchShops(caption, listAllShops());
+    const photoInfo = {
+      mediaGroupId: captionMessage.media_group_id ?? null,
+      chatId: ctx.chat.id,
+      messageId: captionMessage.message_id,
+    };
+
+    if (matches.length === 0) {
+      await replyTo(ctx, TEXT.visits.noMatch(caption), captionMessage.message_id);
+      return;
+    }
+
+    // Always confirm via buttons, even for a single match -- a confident
+    // fuzzy match can still be the wrong shop, and the agent needs a way
+    // to say so (the "none of these" button) rather than it being recorded
+    // outright.
+    const candidates = matches.slice(0, MAX_SHOP_CANDIDATES);
+    const candidateShopIds = candidates.map((shop) => shop.id);
+    setUserState(senderId, States.AWAITING_SHOP_PICK, { ...photoInfo, candidateShopIds });
+    await replyTo(ctx, TEXT.visits.pickShop, captionMessage.message_id, {
+      reply_markup: shopPickKeyboard(candidates, senderId),
+    });
+  } catch (err) {
+    console.error("Error handling photo batch:", err);
   }
-
-  // Telegram only attaches the caption to one message of the album.
-  const captionMessage = messages.find((message) => message.caption);
-  if (!captionMessage) {
-    await replyTo(ctx, TEXT.visits.noCaption, messages[0].message_id);
-    return;
-  }
-
-  const caption = captionMessage.caption.trim();
-  const matches = matchShops(caption, listAllShops());
-  const photoInfo = {
-    mediaGroupId: captionMessage.media_group_id ?? null,
-    chatId: ctx.chat.id,
-    messageId: captionMessage.message_id,
-  };
-
-  if (matches.length === 0) {
-    await replyTo(ctx, TEXT.visits.noMatch(caption), captionMessage.message_id);
-    return;
-  }
-
-  // Always confirm via buttons, even for a single match -- a confident
-  // fuzzy match can still be the wrong shop, and the agent needs a way
-  // to say so (the "none of these" button) rather than it being recorded
-  // outright.
-  const candidates = matches.slice(0, MAX_SHOP_CANDIDATES);
-  const candidateShopIds = candidates.map((shop) => shop.id);
-  setUserState(senderId, States.AWAITING_SHOP_PICK, { ...photoInfo, candidateShopIds });
-  await replyTo(ctx, TEXT.visits.pickShop, captionMessage.message_id, {
-    reply_markup: shopPickKeyboard(candidates, senderId),
-  });
 }
 
 /** Resolves the shop the agent picked from the disambiguation buttons. */

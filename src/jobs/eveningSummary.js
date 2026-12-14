@@ -16,21 +16,27 @@ function toCronExpression(time) {
   return `${minute} ${hour} * * *`;
 }
 
+/**
+ * node-cron calls this directly, outside grammY's own update-handling
+ * chain -- so the whole body is wrapped here, not just the network
+ * call, to make sure a DB hiccup can't turn into an unhandled promise
+ * rejection and crash the bot once a day.
+ */
 async function sendDailySummary(api) {
-  const group = getLinkedGroup();
-  if (!group || !group.isAdmin) return;
-
-  const visitDate = todayInTashkent();
-  const agents = getAgentProgress(visitDate);
-  if (!agents.length) return;
-
-  const lines = agents.map((a) => TEXT.reports.agentSummaryLine(a.agentName, a.visitedShops)).join("\n");
-  const text = `${TEXT.reports.dailySummaryTitle(formatDateLabel(visitDate))}\n\n${lines}`;
-
   try {
+    const group = getLinkedGroup();
+    if (!group || !group.isAdmin) return;
+
+    const visitDate = todayInTashkent();
+    const agents = getAgentProgress(visitDate);
+    if (!agents.length) return;
+
+    const lines = agents.map((a) => TEXT.reports.agentSummaryLine(a.agentName, a.visitedShops)).join("\n");
+    const text = `${TEXT.reports.dailySummaryTitle(formatDateLabel(visitDate))}\n\n${lines}`;
+
     await api.sendMessage(group.chatId, text);
-  } catch {
-    // E.g. the bot was removed from the group since -- not fatal.
+  } catch (err) {
+    console.error("Error sending daily summary:", err);
   }
 }
 
