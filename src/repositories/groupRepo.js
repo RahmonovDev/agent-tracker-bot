@@ -1,8 +1,11 @@
-// All SQL for the linked group lives here. One company per bot for now,
-// so this is a single row, same idea as a settings table. Tracks not
-// just which group is linked, but whether the bot has actually been
-// made admin there yet -- the menu stays gated until both are true.
+// All SQL for app-wide settings lives here: the linked group (one
+// company per bot for now, so this is a single row), and the daily
+// evening-summary send time. Tracks not just which group is linked,
+// but whether the bot has actually been made admin there yet -- the
+// menu stays gated until both are true.
 import { db } from "../db.js";
+
+export const DEFAULT_SUMMARY_TIME = "18:10";
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS settings (
@@ -13,14 +16,13 @@ db.exec(`
   )
 `);
 
-// Migration safety: older databases may have this table without the
-// group_is_admin column.
-const hasIsAdminColumn = db
-  .prepare(`PRAGMA table_info(settings)`)
-  .all()
-  .some((col) => col.name === "group_is_admin");
-if (!hasIsAdminColumn) {
+// Migration safety: older databases may be missing columns added later.
+const existingColumns = new Set(db.prepare(`PRAGMA table_info(settings)`).all().map((col) => col.name));
+if (!existingColumns.has("group_is_admin")) {
   db.exec(`ALTER TABLE settings ADD COLUMN group_is_admin INTEGER DEFAULT 0`);
+}
+if (!existingColumns.has("summary_time")) {
+  db.exec(`ALTER TABLE settings ADD COLUMN summary_time TEXT DEFAULT '${DEFAULT_SUMMARY_TIME}'`);
 }
 
 /** @returns {{ chatId: number, title: string, isAdmin: boolean } | undefined} */
@@ -58,4 +60,18 @@ export function clearLinkedGroup() {
  */
 export function migrateLinkedGroupChatId(oldChatId, newChatId) {
   db.prepare(`UPDATE settings SET group_chat_id = ? WHERE id = 1 AND group_chat_id = ?`).run(newChatId, oldChatId);
+}
+
+/** @returns {string} the daily evening-summary send time, as "HH:MM" Asia/Tashkent. */
+export function getSummaryTime() {
+  const row = db.prepare(`SELECT summary_time FROM settings WHERE id = 1`).get();
+  return row?.summary_time ?? DEFAULT_SUMMARY_TIME;
+}
+
+/** Changes the daily evening-summary send time. Doesn't touch the linked group if one exists. */
+export function setSummaryTime(time) {
+  db.prepare(
+    `INSERT INTO settings (id, summary_time) VALUES (1, ?)
+     ON CONFLICT (id) DO UPDATE SET summary_time = excluded.summary_time`
+  ).run(time);
 }

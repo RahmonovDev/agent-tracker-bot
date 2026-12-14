@@ -114,11 +114,11 @@ export function addToGroupKeyboard(botUsername) {
 
 /** The Settings screen: differs depending on whether a group is linked yet. */
 export function settingsKeyboard(group, botUsername) {
-  if (group) {
-    return new InlineKeyboard().text(TEXT.group.changeGroup, "group_change").row().text(TEXT.buttons.back, "back_to_menu");
-  }
+  const keyboard = group
+    ? new InlineKeyboard().text(TEXT.group.changeGroup, "group_change").row()
+    : addToGroupKeyboard(botUsername).row();
 
-  return addToGroupKeyboard(botUsername).row().text(TEXT.buttons.back, "back_to_menu");
+  return keyboard.text(TEXT.group.changeSummaryTime, "change_summary_time").row().text(TEXT.buttons.back, "back_to_menu");
 }
 
 /** Confirms replacing the linked group. Cancel goes back to the Settings screen. */

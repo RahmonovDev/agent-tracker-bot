@@ -8,6 +8,7 @@ import { registerReportsHandlers } from "./handlers/reports.js";
 import { registerGroupHandlers } from "./handlers/group.js";
 import { registerVisitsHandlers } from "./handlers/visits.js";
 import { registerStateRouter } from "./stateRouter.js";
+import { scheduleEveningSummary } from "./jobs/eveningSummary.js";
 
 const bot = new Bot(BOT_TOKEN);
 
@@ -21,6 +22,8 @@ registerVisitsHandlers(bot);
 // while awaiting a password still runs the /logout command instead of
 // being swallowed as a "password" attempt.
 registerStateRouter(bot);
+
+scheduleEveningSummary(bot.api);
 
 bot.catch((err) => {
   console.error("Bot error:", err);

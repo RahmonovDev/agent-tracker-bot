@@ -83,6 +83,11 @@ export const TEXT = {
     changeGroup: "🔄 Guruhni almashtirish",
     confirmChangeGroupButton: "✅ Ha, almashtirish",
     confirmChangeGroup: (title) => `Hozirda "${title}" guruhi ulangan. Almashtirasizmi?`,
+    summaryTimeLine: (time) => `⏰ Kunlik hisobot vaqti: ${time}`,
+    changeSummaryTime: "⏰ Hisobot vaqtini o'zgartirish",
+    promptSummaryTime: "⏰ Yangi vaqtni HH:MM ko'rinishida kiriting (masalan, 18:10):",
+    invalidSummaryTime: "❌ Noto'g'ri format. Vaqtni HH:MM ko'rinishida kiriting (masalan, 18:10).",
+    summaryTimeChanged: "✅ Hisobot vaqti o'zgartirildi.",
   },
 
   visits: {
@@ -111,5 +116,7 @@ export const TEXT = {
     noVisitsOnDate: "📭 Bu kunda hech qanday tashrif yo'q.",
     visitLine: (shopName, time, link) =>
       link ? `🏪 ${shopName} — ${time} (<a href="${link}">🔗 Rasm</a>)` : `🏪 ${shopName} — ${time} (havola yo'q)`,
+    dailySummaryTitle: (dateLabel) => `📊 Kunlik hisobot — ${dateLabel}`,
+    agentSummaryLine: (name, count) => `${name} — ${count} ta do'kon`,
   },
 };

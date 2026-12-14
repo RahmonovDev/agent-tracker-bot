@@ -13,6 +13,7 @@ import {
   handleShopRenameMessage,
   handleRegionRenameMessage,
 } from "./flows/shopsFlow.js";
+import { handleSummaryTimeMessage } from "./flows/settingsFlow.js";
 import { showControlPanel } from "./ui/panels.js";
 
 // Starting one of these flows requires admin (checked by the button that
@@ -24,6 +25,7 @@ const ADMIN_ONLY_STATES = new Set([
   States.AWAITING_SHOP_NAME,
   States.AWAITING_SHOP_RENAME,
   States.AWAITING_REGION_RENAME,
+  States.AWAITING_SUMMARY_TIME,
 ]);
 
 export function registerStateRouter(bot) {
@@ -54,6 +56,8 @@ export function registerStateRouter(bot) {
       await handleShopRenameMessage(ctx, userState.data);
     } else if (userState.state === States.AWAITING_REGION_RENAME) {
       await handleRegionRenameMessage(ctx, userState.data);
+    } else if (userState.state === States.AWAITING_SUMMARY_TIME) {
+      await handleSummaryTimeMessage(ctx);
     }
   });
 }

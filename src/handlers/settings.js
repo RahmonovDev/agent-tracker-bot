@@ -1,6 +1,6 @@
 // Callback handlers for the "Sozlamalar" section.
 import { isAdmin } from "../auth.js";
-import { showSettingsPanel, requestGroupChange, confirmGroupChange } from "../flows/settingsFlow.js";
+import { showSettingsPanel, requestGroupChange, confirmGroupChange, startChangeSummaryTime } from "../flows/settingsFlow.js";
 import { ack } from "../utils.js";
 
 export function registerSettingsHandlers(bot) {
@@ -23,5 +23,12 @@ export function registerSettingsHandlers(bot) {
     if (!isAdmin(ctx.from.id)) return;
 
     await confirmGroupChange(ctx);
+  });
+
+  bot.callbackQuery("change_summary_time", async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await startChangeSummaryTime(ctx);
   });
 }

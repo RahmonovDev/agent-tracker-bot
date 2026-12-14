@@ -1,6 +1,13 @@
 // The "Do'konlar" section: regions, and the shops within each one.
 import { TEXT } from "../ui/text.js";
-import { showRegionList, showShopList, showShopDetail, showShopDeleteConfirm, showRegionDeleteConfirm } from "../ui/panels.js";
+import {
+  showRegionList,
+  showShopList,
+  showShopDetail,
+  showShopDeleteConfirm,
+  showRegionDeleteConfirm,
+  showSettingsPanel,
+} from "../ui/panels.js";
 import { cancelKeyboard } from "../ui/keyboards.js";
 import { listRegions, addRegion, getRegionById, renameRegion, deleteRegion } from "../repositories/regionsRepo.js";
 import {
@@ -131,6 +138,8 @@ export async function cancelPrompt(ctx) {
     await showShopDetail(ctx, userState.data.shopId);
   } else if (userState?.state === States.AWAITING_REGION_RENAME) {
     await showShopList(ctx, userState.data.regionId);
+  } else if (userState?.state === States.AWAITING_SUMMARY_TIME) {
+    await showSettingsPanel(ctx);
   } else {
     await showRegionList(ctx);
   }
