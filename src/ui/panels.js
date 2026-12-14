@@ -127,10 +127,14 @@ export async function showGroupChangeConfirm(ctx) {
 export async function showReportsOverview(ctx, visitDate = todayInTashkent()) {
   const regions = getRegionProgress(visitDate);
   const agents = getAgentProgress(visitDate);
+  const visitedRegions = regions.filter((r) => r.visitedShops > 0);
 
-  const regionsText = regions.length
-    ? `${TEXT.reports.regionsIntro}\n` + regions.map((r) => TEXT.reports.regionLine(r.regionName, r.visitedShops, r.totalShops)).join("\n")
-    : TEXT.reports.noRegions;
+  const regionsText = !regions.length
+    ? TEXT.reports.noRegions
+    : visitedRegions.length
+      ? `${TEXT.reports.regionsIntro}\n` +
+        visitedRegions.map((r) => TEXT.reports.regionLine(r.regionName, r.visitedShops, r.totalShops)).join("\n")
+      : TEXT.reports.noVisitsOnDate;
   const agentsText = agents.length ? TEXT.reports.agentsIntro : TEXT.reports.noAgents;
 
   const text = `${TEXT.reports.title(formatDateLabel(visitDate))}\n\n${regionsText}\n\n${agentsText}`;

@@ -1,15 +1,6 @@
 // Every piece of text the bot sends to users lives here, grouped by
 // feature. Handlers/flows import TEXT instead of writing strings inline,
 // so wording/emoji can be changed in one place without touching logic.
-
-/** A quick visual read on one region's progress, at a glance. */
-function regionStatusEmoji(visited, total) {
-  if (total === 0) return "⚪";
-  if (visited === 0) return "🔴";
-  if (visited === total) return "✅";
-  return "🟡";
-}
-
 export const TEXT = {
   system: {
     privateOnly: "Bu amalni mening shaxsiy chatimda bajaring.",
@@ -26,10 +17,10 @@ export const TEXT = {
   },
 
   menu: {
-    title: "Kerakli bo'limni tanlang:",
-    shops: "Do'konlar",
-    reports: "Hisobotlar",
-    settings: "Sozlamalar",
+    title: "Kerakli bo'limni tanlang: 👇",
+    shops: "🏪Do'konlar",
+    reports: "📃Hisobotlar",
+    settings: "⚙️Sozlamalar",
     comingSoon: "🚧 Bu bo'lim hali tayyor emas.",
   },
 
@@ -109,12 +100,11 @@ export const TEXT = {
 
   reports: {
     title: (dateLabel) => `📊 Hisobot — ${dateLabel}`,
-    regionsIntro: "📍 Hududlar bo'yicha tashrif buyurilgan do'konlar:",
+    regionsIntro: "📍 Hududlar bo'yicha tashrif buyurilgan do'konlar: \n",
     noRegions: "📭 Hozircha faol hudud yo'q.",
-    agentsIntro: "👥 Agentlar bo'yicha (shu kundagi tashrif buyurilgan do'konlar soni, batafsil ma'lumot uchun bosing):",
+    agentsIntro: "👥 Agentlar bo'yicha (shu kundagi tashrif buyurilgan do'konlar soni, batafsil ma'lumot uchun bosing): 🔽🔽🔽",
     noAgents: "📭 Hozircha hech qanday agent yo'q.",
-    regionLine: (name, visited, total) =>
-      `${regionStatusEmoji(visited, total)} ${name}: ${total} ta do'kondan ${visited} tasiga tashrif qilindi`,
+    regionLine: (name, visited, total) => `${name}: ${total} ta do'kondan ${visited} tasiga tashrif qilindi`,
     agentButtonLabel: (name, count) => `${name} (${count})`,
     agentDetailTitle: (name, dateLabel) => `👤 ${name} — ${dateLabel}`,
     agentNotFound: "❌ Agent topilmadi.",
