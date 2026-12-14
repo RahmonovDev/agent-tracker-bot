@@ -8,6 +8,7 @@ export const TEXT = {
 
   auth: {
     promptPassword: "🔐 Parolni kiriting:",
+    alreadyLoggedIn: "Siz allaqachon tizimga kirgansiz.",
     wrongPassword: "❌ Noto'g'ri parol.",
     loginLocked: "⏳ Juda ko'p noto'g'ri urinish. Birozdan so'ng qayta urinib ko'ring.",
     loginSuccess: "✅ Admin sifatida tizimga kirdingiz.",
