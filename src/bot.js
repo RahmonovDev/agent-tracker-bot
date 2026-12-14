@@ -2,9 +2,9 @@
 import { Bot } from "grammy";
 import { BOT_TOKEN } from "./config/config.js";
 import { registerLoginHandlers } from "./handlers/login.js";
-import { registerMenuHandlers } from "./handlers/menu.js";
 import { registerShopsHandlers } from "./handlers/shops.js";
 import { registerSettingsHandlers } from "./handlers/settings.js";
+import { registerReportsHandlers } from "./handlers/reports.js";
 import { registerGroupHandlers } from "./handlers/group.js";
 import { registerVisitsHandlers } from "./handlers/visits.js";
 import { registerStateRouter } from "./stateRouter.js";
@@ -12,9 +12,9 @@ import { registerStateRouter } from "./stateRouter.js";
 const bot = new Bot(BOT_TOKEN);
 
 registerLoginHandlers(bot);
-registerMenuHandlers(bot);
 registerShopsHandlers(bot);
 registerSettingsHandlers(bot);
+registerReportsHandlers(bot);
 registerGroupHandlers(bot);
 registerVisitsHandlers(bot);
 // Must be registered after the handlers above, so e.g. typing /logout

@@ -97,4 +97,12 @@ export const TEXT = {
     alreadyVisitedToday: (shopName) =>
       `♻️ Siz bugun "${shopName}" do'koniga allaqachon tashrif buyurgansiz. Qayta hisoblanmaydi.`,
   },
+
+  reports: {
+    title: "📊 Bugungi hisobot",
+    noRegions: "Hozircha faol hudud yo'q.",
+    noAgents: "Hozircha hech qanday agent yo'q.",
+    regionLine: (name, visited, total) => `${name}: ${visited}/${total} do'kon`,
+    agentLine: (name, count) => `${name} — ${count}`,
+  },
 };

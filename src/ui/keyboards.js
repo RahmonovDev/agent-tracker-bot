@@ -12,6 +12,11 @@ export function controlPanelKeyboard() {
     .text(TEXT.menu.settings, "menu_settings");
 }
 
+/** The Reports overview screen: just a way back to the menu for now. */
+export function reportsKeyboard() {
+  return new InlineKeyboard().text(TEXT.buttons.back, "back_to_menu");
+}
+
 /**
  * Slices a list down to one page.
  * @returns {{ pageItems: any[], page: number, totalPages: number }}

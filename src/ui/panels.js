@@ -11,11 +11,14 @@ import {
   regionDeleteConfirmKeyboard,
   settingsKeyboard,
   groupChangeConfirmKeyboard,
+  reportsKeyboard,
 } from "./keyboards.js";
 import { showPanel } from "../utils.js";
 import { listRegions, getRegionById } from "../repositories/regionsRepo.js";
 import { listShopsByRegion, getShopById, countActiveShopsByRegion } from "../repositories/shopsRepo.js";
 import { getLinkedGroup } from "../repositories/groupRepo.js";
+import { getRegionProgress, getAgentProgress } from "../repositories/reportsRepo.js";
+import { todayInTashkent } from "../dateUtils.js";
 
 /** The admin's main menu, shown after /login succeeds. */
 export async function showControlPanel(ctx) {
@@ -111,4 +114,21 @@ export async function showGroupChangeConfirm(ctx) {
   }
 
   await showPanel(ctx, TEXT.group.confirmChangeGroup(group.title), { reply_markup: groupChangeConfirmKeyboard() });
+}
+
+/** The Reports overview: today's region progress and each agent's shop count. */
+export async function showReportsOverview(ctx) {
+  const visitDate = todayInTashkent();
+  const regions = getRegionProgress(visitDate);
+  const agents = getAgentProgress(visitDate);
+
+  const regionsText = regions.length
+    ? regions.map((r) => TEXT.reports.regionLine(r.regionName, r.visitedShops, r.totalShops)).join("\n")
+    : TEXT.reports.noRegions;
+  const agentsText = agents.length
+    ? agents.map((a) => TEXT.reports.agentLine(a.agentName, a.visitedShops)).join("\n")
+    : TEXT.reports.noAgents;
+
+  const text = `${TEXT.reports.title}\n\n${regionsText}\n\n${agentsText}`;
+  await showPanel(ctx, text, { reply_markup: reportsKeyboard() });
 }
