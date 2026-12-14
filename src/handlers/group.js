@@ -6,7 +6,13 @@
 // in their private chat with the bot.
 import { TEXT } from "../ui/text.js";
 import { controlPanelKeyboard, addToGroupKeyboard } from "../ui/keyboards.js";
-import { getLinkedGroup, setLinkedGroup, markGroupAdmin, clearLinkedGroup } from "../repositories/groupRepo.js";
+import {
+  getLinkedGroup,
+  setLinkedGroup,
+  markGroupAdmin,
+  clearLinkedGroup,
+  migrateLinkedGroupChatId,
+} from "../repositories/groupRepo.js";
 import { listAdminUserIds } from "../repositories/usersRepo.js";
 import { sendSetupMessage } from "../utils.js";
 import { isAdmin } from "../auth.js";
@@ -39,6 +45,19 @@ async function notifySetupComplete(ctx) {
 }
 
 export function registerGroupHandlers(bot) {
+  // Telegram assigns a brand new chat id when a basic group is upgraded
+  // to a supergroup -- which also happens behind the scenes whenever a
+  // group is switched to public, since public groups must be
+  // supergroups. Without this, the bot would silently stop recognizing
+  // the linked group's messages after that (it'd still be watching the
+  // old, now-dead chat id).
+  bot.on("message:migrate_to_chat_id", async (ctx) => {
+    const linked = getLinkedGroup();
+    if (!linked || linked.chatId !== ctx.chat.id) return;
+
+    migrateLinkedGroupChatId(ctx.chat.id, ctx.message.migrate_to_chat_id);
+  });
+
   bot.on("my_chat_member", async (ctx) => {
     const update = ctx.myChatMember;
     const chat = update.chat;

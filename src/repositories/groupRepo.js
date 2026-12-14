@@ -47,3 +47,15 @@ export function markGroupAdmin() {
 export function clearLinkedGroup() {
   db.prepare(`UPDATE settings SET group_chat_id = NULL, group_title = NULL, group_is_admin = 0 WHERE id = 1`).run();
 }
+
+/**
+ * Updates just the chat id of the linked group, keeping its title and
+ * admin flag as-is -- for when Telegram upgrades a basic group to a
+ * supergroup (this also happens when a group is switched to public,
+ * since public groups must be supergroups), which assigns it a brand
+ * new chat id even though it's the same group. Does nothing if the
+ * group that migrated isn't the one currently linked.
+ */
+export function migrateLinkedGroupChatId(oldChatId, newChatId) {
+  db.prepare(`UPDATE settings SET group_chat_id = ? WHERE id = 1 AND group_chat_id = ?`).run(newChatId, oldChatId);
+}
