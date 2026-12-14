@@ -47,11 +47,3 @@ export function insertVisit({ agentId, shopId, visitDate, mediaGroupId, chatId, 
      VALUES (?, ?, ?, ?, ?, ?)`
   ).run(agentId, shopId, visitDate, mediaGroupId ?? null, chatId, messageId);
 }
-
-/** @returns {number} how many distinct shops this agent has visited today. */
-export function countVisitsToday(agentId, visitDate) {
-  const row = db
-    .prepare(`SELECT COUNT(*) AS count FROM visits WHERE agent_id = ? AND visit_date = ?`)
-    .get(agentId, visitDate);
-  return row.count;
-}

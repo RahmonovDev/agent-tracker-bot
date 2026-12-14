@@ -6,7 +6,7 @@ import { matchShops } from "../matching.js";
 import { todayInTashkent } from "../dateUtils.js";
 import { ensureAgent } from "../repositories/agentsRepo.js";
 import { listAllShops, getShopById } from "../repositories/shopsRepo.js";
-import { hasVisitedToday, isDuplicateBatch, insertVisit, countVisitsToday } from "../repositories/visitsRepo.js";
+import { hasVisitedToday, isDuplicateBatch, insertVisit } from "../repositories/visitsRepo.js";
 import { setUserState, getUserState, clearUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
 
@@ -127,12 +127,10 @@ async function finalizeVisit(ctx, agentId, shop, { mediaGroupId, chatId, message
 
   insertVisit({ agentId, shopId: shop.id, visitDate, mediaGroupId, chatId, messageId });
 
+  // The reaction alone is the confirmation for a new visit -- no reply text.
   try {
     await ctx.api.setMessageReaction(chatId, messageId, [{ type: "emoji", emoji: "👍" }]);
   } catch {
     // Not fatal, e.g. if the message is somehow gone by now.
   }
-
-  const count = countVisitsToday(agentId, visitDate);
-  await replyTo(ctx, TEXT.visits.success(shop.name, count), messageId);
 }

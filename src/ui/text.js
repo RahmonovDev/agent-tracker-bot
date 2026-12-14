@@ -97,6 +97,5 @@ export const TEXT = {
     duplicateBatch: "♻️ Bu rasmlar oldin hisobga olingan.",
     alreadyVisitedToday: (shopName) =>
       `♻️ Siz bugun "${shopName}" do'koniga allaqachon tashrif buyurgansiz. Qayta hisoblanmaydi.`,
-    success: (shopName, count) => `✅ ${shopName} — bugun ${count}-ta do'kon.`,
   },
 };
