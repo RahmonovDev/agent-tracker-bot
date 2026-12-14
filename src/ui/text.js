@@ -46,8 +46,16 @@ export const TEXT = {
       if (added === total) return `✅ ${added} ta hudud qo'shildi.`;
       return `✅ ${added} ta hudud qo'shildi. ${total - added} ta takrorlangani uchun o'tkazib yuborildi.`;
     },
+    promptRegionRename: "Hududning yangi nomini kiriting:",
+    regionRenamed: "✅ Hudud nomi o'zgartirildi.",
+    confirmDeleteRegion: (name, shopCount) =>
+      shopCount > 0
+        ? `⚠️ "${name}" hududini o'chirsangiz, undagi ${shopCount} ta do'kon ham o'chib ketadi. Davom etasizmi?`
+        : `🗑 "${name}" hududini o'chirmoqchimisiz?`,
+    regionDeleted: "🗑 Hudud o'chirildi.",
+    regionNotFound: "❌ Hudud topilmadi.",
 
-    shopsTitle: "Do'konlarni tanlang:",
+    shopsTitle: (regionName) => `📍 ${regionName}`,
     addShop: "➕ Do'kon qo'shish",
     promptShopName: "Do'kon nomini kiriting. Bir nechtasini qo'shish uchun har birini alohida qatorga yozing:",
     shopsAdded: (added, total) => {

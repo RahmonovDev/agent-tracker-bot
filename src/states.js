@@ -6,6 +6,7 @@ export const States = {
   AWAITING_REGION_NAME: "AWAITING_REGION_NAME",
   AWAITING_SHOP_NAME: "AWAITING_SHOP_NAME",
   AWAITING_SHOP_RENAME: "AWAITING_SHOP_RENAME",
+  AWAITING_REGION_RENAME: "AWAITING_REGION_RENAME",
   // Not routed through stateRouter.js -- resolved by a button tap
   // (handlers/visits.js), not by typing text. Still stored the same way
   // so we can tell whose pending pick a button press belongs to.

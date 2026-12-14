@@ -9,8 +9,11 @@ import {
   startAddRegion,
   startAddShop,
   startRenameShop,
+  startRenameRegion,
   requestDeleteShop,
   deleteShopConfirmed,
+  requestDeleteRegion,
+  deleteRegionConfirmed,
   cancelPrompt,
 } from "../flows/shopsFlow.js";
 import { ack } from "../utils.js";
@@ -84,6 +87,27 @@ export function registerShopsHandlers(bot) {
     if (!isAdmin(ctx.from.id)) return;
 
     await deleteShopConfirmed(ctx, Number(ctx.match[1]));
+  });
+
+  bot.callbackQuery(/^region_rename:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await startRenameRegion(ctx, Number(ctx.match[1]));
+  });
+
+  bot.callbackQuery(/^region_delete:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await requestDeleteRegion(ctx, Number(ctx.match[1]));
+  });
+
+  bot.callbackQuery(/^region_delete_confirm:(\d+)$/, async (ctx) => {
+    await ack(ctx);
+    if (!isAdmin(ctx.from.id)) return;
+
+    await deleteRegionConfirmed(ctx, Number(ctx.match[1]));
   });
 
   bot.callbackQuery("back_to_regions", async (ctx) => {

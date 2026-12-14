@@ -56,7 +56,10 @@ export function regionsKeyboard(regions, page) {
   return keyboard;
 }
 
-/** The shop list screen for one region: a paginated grid, "add shop", then "back". */
+/**
+ * The shop list screen for one region: a paginated grid, "add shop",
+ * then rename/delete for the region itself, then "back".
+ */
 export function shopsKeyboard(shops, regionId, page) {
   const { pageItems, page: currentPage, totalPages } = paginate(shops, page);
 
@@ -64,6 +67,7 @@ export function shopsKeyboard(shops, regionId, page) {
   addItemsGrid(keyboard, pageItems, (shop) => `shop:${shop.id}`);
   addPageNavRow(keyboard, currentPage, totalPages, (p) => `shop_page:${regionId}:${p}`);
   keyboard.text(TEXT.shops.addShop, `shop_add:${regionId}`).row();
+  keyboard.text(TEXT.buttons.rename, `region_rename:${regionId}`).text(TEXT.buttons.delete, `region_delete:${regionId}`).row();
   keyboard.text(TEXT.buttons.back, "back_to_regions");
 
   return keyboard;
@@ -90,6 +94,14 @@ export function shopDeleteConfirmKeyboard(shop) {
 /** Shown on a "type a name" prompt, so there's a way back without typing anything. */
 export function cancelKeyboard() {
   return new InlineKeyboard().text(TEXT.buttons.cancelPrompt, "cancel_prompt");
+}
+
+/** Confirms deleting a region. Cancel goes back to its shop list screen. */
+export function regionDeleteConfirmKeyboard(region) {
+  return new InlineKeyboard()
+    .text(TEXT.buttons.confirmDelete, `region_delete_confirm:${region.id}`)
+    .row()
+    .text(TEXT.buttons.cancel, `region:${region.id}`);
 }
 
 /**

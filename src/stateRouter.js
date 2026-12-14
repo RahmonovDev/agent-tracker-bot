@@ -7,14 +7,24 @@ import { States } from "./states.js";
 import { getUserState, clearUserState } from "./repositories/usersRepo.js";
 import { isAdmin } from "./auth.js";
 import { handlePasswordAttempt } from "./flows/loginFlow.js";
-import { handleRegionNameMessage, handleShopNameMessage, handleShopRenameMessage } from "./flows/shopsFlow.js";
+import {
+  handleRegionNameMessage,
+  handleShopNameMessage,
+  handleShopRenameMessage,
+  handleRegionRenameMessage,
+} from "./flows/shopsFlow.js";
 import { showControlPanel } from "./ui/panels.js";
 
 // Starting one of these flows requires admin (checked by the button that
 // starts it), but admin status can change before the reply actually
 // arrives -- e.g. the admin logs out mid-flow. Re-check here too, so a
 // stale pending action can't still mutate data once they're no longer admin.
-const ADMIN_ONLY_STATES = new Set([States.AWAITING_REGION_NAME, States.AWAITING_SHOP_NAME, States.AWAITING_SHOP_RENAME]);
+const ADMIN_ONLY_STATES = new Set([
+  States.AWAITING_REGION_NAME,
+  States.AWAITING_SHOP_NAME,
+  States.AWAITING_SHOP_RENAME,
+  States.AWAITING_REGION_RENAME,
+]);
 
 export function registerStateRouter(bot) {
   bot.on("message:text", async (ctx) => {
@@ -42,6 +52,8 @@ export function registerStateRouter(bot) {
       await handleShopNameMessage(ctx, userState.data);
     } else if (userState.state === States.AWAITING_SHOP_RENAME) {
       await handleShopRenameMessage(ctx, userState.data);
+    } else if (userState.state === States.AWAITING_REGION_RENAME) {
+      await handleRegionRenameMessage(ctx, userState.data);
     }
   });
 }

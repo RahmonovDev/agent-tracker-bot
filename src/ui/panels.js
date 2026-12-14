@@ -8,12 +8,13 @@ import {
   shopsKeyboard,
   shopDetailKeyboard,
   shopDeleteConfirmKeyboard,
+  regionDeleteConfirmKeyboard,
   settingsKeyboard,
   groupChangeConfirmKeyboard,
 } from "./keyboards.js";
 import { showPanel } from "../utils.js";
-import { listRegions } from "../repositories/regionsRepo.js";
-import { listShopsByRegion, getShopById } from "../repositories/shopsRepo.js";
+import { listRegions, getRegionById } from "../repositories/regionsRepo.js";
+import { listShopsByRegion, getShopById, countActiveShopsByRegion } from "../repositories/shopsRepo.js";
 import { getLinkedGroup } from "../repositories/groupRepo.js";
 
 /** The admin's main menu, shown after /login succeeds. */
@@ -27,10 +28,21 @@ export async function showRegionList(ctx, page = 1) {
   await showPanel(ctx, TEXT.shops.regionsTitle, { reply_markup: regionsKeyboard(regions, page) });
 }
 
-/** The shop list for one region, reached by tapping a region. */
+/**
+ * The shop list for one region, reached by tapping a region.
+ * @returns {boolean} false if the region no longer exists.
+ */
 export async function showShopList(ctx, regionId, page = 1) {
+  const region = getRegionById(regionId);
+  if (!region) {
+    await ctx.reply(TEXT.shops.regionNotFound);
+    await showRegionList(ctx);
+    return false;
+  }
+
   const shops = listShopsByRegion(regionId);
-  await showPanel(ctx, TEXT.shops.shopsTitle, { reply_markup: shopsKeyboard(shops, regionId, page) });
+  await showPanel(ctx, TEXT.shops.shopsTitle(region.name), { reply_markup: shopsKeyboard(shops, regionId, page) });
+  return true;
 }
 
 /**
@@ -57,6 +69,21 @@ export async function showShopDeleteConfirm(ctx, shopId) {
   }
 
   await showPanel(ctx, TEXT.shops.confirmDeleteShop(shop.name), { reply_markup: shopDeleteConfirmKeyboard(shop) });
+  return true;
+}
+
+/** The "are you sure?" screen before deleting a region. */
+export async function showRegionDeleteConfirm(ctx, regionId) {
+  const region = getRegionById(regionId);
+  if (!region) {
+    await ctx.reply(TEXT.shops.regionNotFound);
+    return false;
+  }
+
+  const shopCount = countActiveShopsByRegion(regionId);
+  await showPanel(ctx, TEXT.shops.confirmDeleteRegion(region.name, shopCount), {
+    reply_markup: regionDeleteConfirmKeyboard(region),
+  });
   return true;
 }
 
