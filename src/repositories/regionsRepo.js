@@ -8,9 +8,9 @@ db.exec(`
   )
 `);
 
-/** @returns {{ id: number, name: string }[]} all regions, alphabetically. */
+/** @returns {{ id: number, name: string }[]} all regions, newest first. */
 export function listRegions() {
-  return db.prepare(`SELECT id, name FROM regions ORDER BY name COLLATE NOCASE`).all();
+  return db.prepare(`SELECT id, name FROM regions ORDER BY id DESC`).all();
 }
 
 /** Creates a new region and returns its id. */

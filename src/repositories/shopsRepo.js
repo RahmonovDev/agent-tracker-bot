@@ -9,16 +9,14 @@ db.exec(`
   )
 `);
 
-/** @returns {{ id: number, name: string }[]} all shops in a region, alphabetically. */
+/** @returns {{ id: number, name: string }[]} all shops in a region, newest first. */
 export function listShopsByRegion(regionId) {
-  return db
-    .prepare(`SELECT id, name FROM shops WHERE region_id = ? ORDER BY name COLLATE NOCASE`)
-    .all(regionId);
+  return db.prepare(`SELECT id, name FROM shops WHERE region_id = ? ORDER BY id DESC`).all(regionId);
 }
 
-/** @returns {{ id: number, name: string }[]} every shop, regardless of region. */
+/** @returns {{ id: number, name: string }[]} every shop, regardless of region, newest first. */
 export function listAllShops() {
-  return db.prepare(`SELECT id, name FROM shops ORDER BY name COLLATE NOCASE`).all();
+  return db.prepare(`SELECT id, name FROM shops ORDER BY id DESC`).all();
 }
 
 /** Creates a new shop in the given region and returns its id. */
