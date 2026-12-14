@@ -9,8 +9,7 @@ export function controlPanelKeyboard() {
     .text(TEXT.menu.shops, "menu_shops")
     .text(TEXT.menu.reports, "menu_reports")
     .row()
-    .text(TEXT.menu.settings, "menu_settings")
-    .text(TEXT.menu.agents, "menu_agents");
+    .text(TEXT.menu.settings, "menu_settings");
 }
 
 /**

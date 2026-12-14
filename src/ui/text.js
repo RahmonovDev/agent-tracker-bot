@@ -21,7 +21,6 @@ export const TEXT = {
     shops: "Do'konlar",
     reports: "Hisobotlar",
     settings: "Sozlamalar",
-    agents: "Agentlar",
     comingSoon: "🚧 Bu bo'lim hali tayyor emas.",
   },
 
