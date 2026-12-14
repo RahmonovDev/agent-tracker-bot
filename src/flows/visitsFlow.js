@@ -46,7 +46,8 @@ export async function handlePhotoBatch(messages, ctx) {
 
   if (matches.length > 1) {
     const candidates = matches.slice(0, MAX_SHOP_CANDIDATES);
-    setUserState(senderId, States.AWAITING_SHOP_PICK, photoInfo);
+    const candidateShopIds = candidates.map((shop) => shop.id);
+    setUserState(senderId, States.AWAITING_SHOP_PICK, { ...photoInfo, candidateShopIds });
     await ctx.reply(TEXT.visits.pickShop, { reply_markup: shopPickKeyboard(candidates, senderId) });
     return;
   }
@@ -61,6 +62,16 @@ export async function resolveShopPick(ctx, senderId, shopId) {
     await ctx.reply(TEXT.visits.pickExpired);
     return;
   }
+
+  // The buttons only ever show the shops we actually offered, but
+  // callback_data isn't cryptographically tied to the button someone
+  // tapped -- a non-standard client could send back any shopId. Reject
+  // anything outside what this pick actually offered.
+  if (!userState.data.candidateShopIds.includes(shopId)) {
+    await ctx.reply(TEXT.visits.pickExpired);
+    return;
+  }
+
   clearUserState(senderId);
 
   const shop = getShopById(shopId);
