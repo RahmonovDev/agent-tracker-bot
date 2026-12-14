@@ -99,14 +99,17 @@ export const TEXT = {
   },
 
   reports: {
-    title: "📊 Bugungi hisobot",
+    title: (dateLabel) => `📊 Hisobot — ${dateLabel}`,
+    regionsIntro: "Hududlar bo'yicha tashrif buyurilgan do'konlar:",
     noRegions: "Hozircha faol hudud yo'q.",
+    agentsIntro: "Agentlar bo'yicha (shu kundagi tashrif buyurilgan do'konlar soni, batafsil ma'lumot uchun bosing):",
     noAgents: "Hozircha hech qanday agent yo'q.",
-    regionLine: (name, visited, total) => `${name}: ${visited}/${total} do'kon`,
+    regionLine: (name, visited, total) => `${name}: ${total} ta do'kondan ${visited} tasiga tashrif qilindi`,
     agentButtonLabel: (name, count) => `${name} (${count})`,
     agentDetailTitle: (name, dateLabel) => `👤 ${name} — ${dateLabel}`,
     agentNotFound: "❌ Agent topilmadi.",
     noVisitsOnDate: "Bu kunda hech qanday tashrif yo'q.",
-    visitLine: (shopName, time, link) => (link ? `🏪 ${shopName} — ${time}\n${link}` : `🏪 ${shopName} — ${time}`),
+    visitLine: (shopName, time, link) =>
+      link ? `🏪 ${shopName} — ${time}\n${link}` : `🏪 ${shopName} — ${time} (havola yo'q)`,
   },
 };

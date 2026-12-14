@@ -119,22 +119,22 @@ export async function showGroupChangeConfirm(ctx) {
 }
 
 /**
- * The Reports overview: today's region progress as text, then every
- * agent as a tappable button (their shop count on the label) leading
- * to that agent's detail screen.
+ * The Reports overview: a day's region progress as text (switchable via
+ * the date-nav row), then every agent as a tappable button (their shop
+ * count for that same day on the label) leading to that agent's detail
+ * screen.
  */
-export async function showReportsOverview(ctx, page = 1) {
-  const visitDate = todayInTashkent();
+export async function showReportsOverview(ctx, visitDate = todayInTashkent(), page = 1) {
   const regions = getRegionProgress(visitDate);
   const agents = getAgentProgress(visitDate);
 
   const regionsText = regions.length
-    ? regions.map((r) => TEXT.reports.regionLine(r.regionName, r.visitedShops, r.totalShops)).join("\n")
+    ? `${TEXT.reports.regionsIntro}\n` + regions.map((r) => TEXT.reports.regionLine(r.regionName, r.visitedShops, r.totalShops)).join("\n")
     : TEXT.reports.noRegions;
-  const agentsNote = agents.length ? "" : `\n\n${TEXT.reports.noAgents}`;
+  const agentsText = agents.length ? TEXT.reports.agentsIntro : TEXT.reports.noAgents;
 
-  const text = `${TEXT.reports.title}\n\n${regionsText}${agentsNote}`;
-  await showPanel(ctx, text, { reply_markup: agentListKeyboard(agents, page) });
+  const text = `${TEXT.reports.title(formatDateLabel(visitDate))}\n\n${regionsText}\n\n${agentsText}`;
+  await showPanel(ctx, text, { reply_markup: agentListKeyboard(agents, visitDate, page) });
 }
 
 /**
