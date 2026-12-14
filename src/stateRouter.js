@@ -8,6 +8,7 @@ import { getUserState, clearUserState } from "./repositories/usersRepo.js";
 import { isAdmin } from "./auth.js";
 import { handlePasswordAttempt } from "./flows/loginFlow.js";
 import { handleRegionNameMessage, handleShopNameMessage, handleShopRenameMessage } from "./flows/shopsFlow.js";
+import { showControlPanel } from "./ui/panels.js";
 
 // Starting one of these flows requires admin (checked by the button that
 // starts it), but admin status can change before the reply actually
@@ -21,7 +22,12 @@ export function registerStateRouter(bot) {
     if (ctx.chat.type !== "private") return;
 
     const userState = getUserState(ctx.from.id);
-    if (!userState) return;
+    if (!userState) {
+      // Not in the middle of anything -- a logged-in admin typing random
+      // text gets the menu instead of silence.
+      if (isAdmin(ctx.from.id)) await showControlPanel(ctx);
+      return;
+    }
 
     if (ADMIN_ONLY_STATES.has(userState.state) && !isAdmin(ctx.from.id)) {
       clearUserState(ctx.from.id);
