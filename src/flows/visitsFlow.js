@@ -18,6 +18,15 @@ function replyTo(ctx, text, messageId, extra) {
   return ctx.reply(text, { ...extra, reply_parameters: { message_id: messageId } });
 }
 
+/** Removes the picker message once a button on it has actually been acted on, so it doesn't linger. */
+async function deletePickerMessage(ctx) {
+  try {
+    await ctx.deleteMessage();
+  } catch {
+    // Not fatal, e.g. if it's already gone or too old to delete.
+  }
+}
+
 /** Handles one finished batch of photos (see photoBatcher.js). */
 export async function handlePhotoBatch(messages, ctx) {
   const senderId = ctx.from.id;
@@ -79,6 +88,7 @@ export async function resolveShopPick(ctx, senderId, shopId) {
   }
 
   clearUserState(senderId);
+  await deletePickerMessage(ctx);
 
   const shop = getShopById(shopId);
   if (!shop) {
@@ -97,6 +107,7 @@ export async function rejectShopPick(ctx, senderId) {
     return;
   }
   clearUserState(senderId);
+  await deletePickerMessage(ctx);
 
   await replyTo(ctx, TEXT.visits.pickNone, userState.data.messageId);
 }
