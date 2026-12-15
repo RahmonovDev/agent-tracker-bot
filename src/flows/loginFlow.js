@@ -5,10 +5,7 @@
 import { login, isLoginLocked } from "../auth.js";
 import { TEXT } from "../ui/text.js";
 import { showControlPanel } from "../ui/panels.js";
-import { addToGroupKeyboard } from "../ui/keyboards.js";
 import { setUserState, clearUserState } from "../repositories/usersRepo.js";
-import { getLinkedGroup } from "../repositories/groupRepo.js";
-import { sendSetupMessage } from "../utils.js";
 import { States } from "../states.js";
 
 /** Starts the flow: asks for the password and waits for the reply. */
@@ -42,20 +39,10 @@ export async function handlePasswordAttempt(ctx) {
   await ctx.reply(ok ? TEXT.auth.loginSuccess : TEXT.auth.wrongPassword);
   if (!ok) return;
 
-  // First-time setup: the menu stays hidden until the bot is both linked
-  // to a group and made admin there. Once that happens, every logged-in
-  // admin gets the menu pushed to them automatically (see handlers/group.js).
-  const group = getLinkedGroup();
-  if (!group) {
-    await sendSetupMessage(ctx.api, ctx.from.id, TEXT.group.onboardingPrompt, {
-      reply_markup: addToGroupKeyboard(ctx.me.username),
-    });
-    return;
-  }
-  if (!group.isAdmin) {
-    await sendSetupMessage(ctx.api, ctx.from.id, TEXT.group.awaitingAdminPrompt(group.title));
-    return;
-  }
-
+  // The menu is always available once logged in -- linking a group (and
+  // getting the bot made admin there) is only needed for visit tracking
+  // specifically, not for managing shops/regions or anything else. An
+  // admin who hasn't linked a group yet still sees everything, and
+  // Settings already prompts them to link one whenever they go there.
   await showControlPanel(ctx);
 }
