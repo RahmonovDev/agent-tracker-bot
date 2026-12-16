@@ -74,12 +74,10 @@ export const TEXT = {
 
   group: {
     onboardingPrompt:
-      "🤖 Ishni boshlash uchun quyidagi tugma orqali meni agentlar guruhingizga qo'shing va admin qiling. (Havola 5 daqiqa amal qiladi.)",
+      "🤖 Ishni boshlash uchun quyidagi tugma orqali meni agentlar guruhingizga qo'shing. (Havola 5 daqiqa amal qiladi.)",
     addToGroupButton: "➕ Guruhga qo'shish",
-    awaitingAdminPrompt: (title) =>
-      `🤖 Men "${title}" guruhiga qo'shildim, lekin hali admin emasman. Iltimos, meni ushbu guruhda admin qiling.`,
-    setupComplete: "✅ Men guruhga ulandim va admin qilindim. Endi botdan foydalanishingiz mumkin.",
-    removedReminder: "⚠️ Men guruhdan olib tashlandim. Davom etish uchun meni qaytadan guruhga qo'shing va admin qiling.",
+    setupComplete: "✅ Men guruhga ulandim. Endi botdan foydalanishingiz mumkin.",
+    removedReminder: "⚠️ Men guruhdan olib tashlandim. Davom etish uchun meni qaytadan guruhga qo'shing.",
     linkTokenInvalid:
       "❌ Bu havola eskirgan yoki noto'g'ri, shuning uchun guruhdan chiqib ketaman. Sozlamalardan yangi havola oling va qaytadan urinib ko'ring.",
     alreadyLinkedElsewhere:

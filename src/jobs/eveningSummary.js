@@ -25,7 +25,7 @@ function toCronExpression(time) {
 async function sendDailySummary(api) {
   try {
     const group = getLinkedGroup();
-    if (!group || !group.isAdmin) return;
+    if (!group) return;
 
     const visitDate = todayInTashkent();
     const agents = getAgentProgress(visitDate);

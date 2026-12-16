@@ -5,16 +5,11 @@
 // that command is how we confirm a group add was actually authorized by
 // a logged-in admin, no matter who physically tapped the button. We
 // only ever post into the group itself to explain why we're about to
-// leave it.
+// leave it. The bot doesn't need to be a group admin for anything it
+// does, so linking completes as soon as the token is confirmed.
 import { TEXT } from "../ui/text.js";
 import { controlPanelKeyboard, addToGroupKeyboard } from "../ui/keyboards.js";
-import {
-  getLinkedGroup,
-  setLinkedGroup,
-  markGroupAdmin,
-  clearLinkedGroup,
-  migrateLinkedGroupChatId,
-} from "../repositories/groupRepo.js";
+import { getLinkedGroup, setLinkedGroup, clearLinkedGroup, migrateLinkedGroupChatId } from "../repositories/groupRepo.js";
 import { listAdminUserIds } from "../repositories/usersRepo.js";
 import { consumeLinkToken, createLinkToken } from "../groupLinking.js";
 import { sendSetupMessage } from "../utils.js";
@@ -37,7 +32,7 @@ async function notifyAdmins(ctx, text, buildKeyboard) {
   }
 }
 
-/** Setup just finished (linked + admin): tell every admin and show the menu. */
+/** Setup just finished: tell every admin and show the menu. */
 async function notifySetupComplete(ctx) {
   for (const adminId of listAdminUserIds()) {
     try {
@@ -86,17 +81,7 @@ export function registerGroupHandlers(bot) {
     }
 
     setLinkedGroup(ctx.chat.id, ctx.chat.title);
-
-    const member = await ctx.api.getChatMember(ctx.chat.id, ctx.me.id);
-    if (member.status === "administrator") {
-      // Added directly with admin rights already granted.
-      markGroupAdmin();
-      await notifySetupComplete(ctx);
-    } else {
-      // Added as a plain member -- ask right away instead of making the
-      // admin come back and check.
-      await notifyAdmins(ctx, TEXT.group.awaitingAdminPrompt(ctx.chat.title));
-    }
+    await notifySetupComplete(ctx);
   });
 
   // Telegram assigns a brand new chat id when a basic group is upgraded
@@ -121,7 +106,6 @@ export function registerGroupHandlers(bot) {
     const now = update.new_chat_member.status;
     const wasInside = was === "member" || was === "administrator";
     const nowOutside = now === "left" || now === "kicked";
-    const nowAdmin = now === "administrator";
     const linked = getLinkedGroup();
 
     // Removed from the group we currently have linked: unlink and remind
@@ -133,19 +117,10 @@ export function registerGroupHandlers(bot) {
           addToGroupKeyboard(ctx.me.username, createLinkToken(adminId))
         );
       }
-      return;
     }
 
     // Being newly added to a group is handled by the /start command
     // above, not here -- that's the only way we actually know an admin
     // authorized it.
-
-    // Promoted to admin after having been added as a plain member earlier.
-    if (was === "member" && nowAdmin) {
-      if (linked && linked.chatId === chat.id) {
-        markGroupAdmin();
-        await notifySetupComplete(ctx);
-      }
-    }
   });
 }

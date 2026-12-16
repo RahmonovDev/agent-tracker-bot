@@ -101,8 +101,6 @@ export async function showSettingsPanel(ctx) {
   if (!group) {
     text = TEXT.group.onboardingPrompt;
     token = createLinkToken(ctx.from.id);
-  } else if (!group.isAdmin) {
-    text = TEXT.group.awaitingAdminPrompt(group.title);
   } else {
     text = TEXT.group.linkedTitle(group.title);
   }

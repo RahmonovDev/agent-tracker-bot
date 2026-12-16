@@ -1,8 +1,12 @@
 // All SQL for app-wide settings lives here: the linked group (one
 // company per bot for now, so this is a single row), and the daily
-// evening-summary send time. Tracks not just which group is linked,
-// but whether the bot has actually been made admin there yet -- the
-// menu stays gated until both are true.
+// evening-summary send time.
+//
+// The settings table still has a group_is_admin column from when the
+// bot needed to be a group admin to see messages -- it no longer does
+// (privacy mode is off instead), so nothing here reads or writes it
+// anymore. Left in place rather than dropped, since this is a
+// production database.
 import { db } from "../db.js";
 
 export const DEFAULT_SUMMARY_TIME = "18:10";
@@ -25,29 +29,24 @@ if (!existingColumns.has("summary_time")) {
   db.exec(`ALTER TABLE settings ADD COLUMN summary_time TEXT DEFAULT '${DEFAULT_SUMMARY_TIME}'`);
 }
 
-/** @returns {{ chatId: number, title: string, isAdmin: boolean } | undefined} */
+/** @returns {{ chatId: number, title: string } | undefined} */
 export function getLinkedGroup() {
-  const row = db.prepare(`SELECT group_chat_id, group_title, group_is_admin FROM settings WHERE id = 1`).get();
+  const row = db.prepare(`SELECT group_chat_id, group_title FROM settings WHERE id = 1`).get();
   if (!row || row.group_chat_id == null) return undefined;
-  return { chatId: row.group_chat_id, title: row.group_title, isAdmin: row.group_is_admin === 1 };
+  return { chatId: row.group_chat_id, title: row.group_title };
 }
 
-/** Links (or replaces) the agents' group. Always starts out not-admin. */
+/** Links (or replaces) the agents' group. */
 export function setLinkedGroup(chatId, title) {
   db.prepare(
-    `INSERT INTO settings (id, group_chat_id, group_title, group_is_admin) VALUES (1, ?, ?, 0)
-     ON CONFLICT (id) DO UPDATE SET group_chat_id = excluded.group_chat_id, group_title = excluded.group_title, group_is_admin = 0`
+    `INSERT INTO settings (id, group_chat_id, group_title) VALUES (1, ?, ?)
+     ON CONFLICT (id) DO UPDATE SET group_chat_id = excluded.group_chat_id, group_title = excluded.group_title`
   ).run(chatId, title);
-}
-
-/** Marks the linked group as one where the bot is now an admin. */
-export function markGroupAdmin() {
-  db.prepare(`UPDATE settings SET group_is_admin = 1 WHERE id = 1`).run();
 }
 
 /** Unlinks the current group. */
 export function clearLinkedGroup() {
-  db.prepare(`UPDATE settings SET group_chat_id = NULL, group_title = NULL, group_is_admin = 0 WHERE id = 1`).run();
+  db.prepare(`UPDATE settings SET group_chat_id = NULL, group_title = NULL WHERE id = 1`).run();
 }
 
 /**
