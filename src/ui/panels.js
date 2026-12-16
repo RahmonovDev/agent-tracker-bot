@@ -18,6 +18,7 @@ import { showPanel, buildMessageLink, escapeHtml } from "../utils.js";
 import { listRegions, getRegionById } from "../repositories/regionsRepo.js";
 import { listShopsByRegion, getShopById, countActiveShopsByRegion } from "../repositories/shopsRepo.js";
 import { getLinkedGroup, getSummaryTime } from "../repositories/groupRepo.js";
+import { createLinkToken } from "../groupLinking.js";
 import { getRegionProgress, getAgentProgress, getAgentVisitsOnDate } from "../repositories/reportsRepo.js";
 import { getAgent } from "../repositories/agentsRepo.js";
 import { todayInTashkent, formatDateLabel, formatTimeInTashkent } from "../dateUtils.js";
@@ -96,8 +97,10 @@ export async function showRegionDeleteConfirm(ctx, regionId) {
 export async function showSettingsPanel(ctx) {
   const group = getLinkedGroup();
   let text;
+  let token;
   if (!group) {
     text = TEXT.group.onboardingPrompt;
+    token = createLinkToken(ctx.from.id);
   } else if (!group.isAdmin) {
     text = TEXT.group.awaitingAdminPrompt(group.title);
   } else {
@@ -105,7 +108,7 @@ export async function showSettingsPanel(ctx) {
   }
 
   text += `\n\n${TEXT.group.summaryTimeLine(getSummaryTime())}`;
-  await showPanel(ctx, text, { reply_markup: settingsKeyboard(group, ctx.me.username) });
+  await showPanel(ctx, text, { reply_markup: settingsKeyboard(group, ctx.me.username, token) });
 }
 
 /** The "are you sure?" screen before replacing the linked group. */

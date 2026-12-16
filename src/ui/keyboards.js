@@ -106,17 +106,20 @@ export function regionDeleteConfirmKeyboard(region) {
 
 /**
  * Opens Telegram's own "choose a group" picker and adds this bot to
- * whichever one the admin selects -- no typing or searching needed.
+ * whichever one the admin selects, carrying a one-time linking token
+ * through the deep link (see groupLinking.js) -- that's how
+ * handlers/group.js tells a real linking attempt apart from a stranger
+ * adding the bot somewhere, no matter who actually tapped this button.
  */
-export function addToGroupKeyboard(botUsername) {
-  return new InlineKeyboard().url(TEXT.group.addToGroupButton, `https://t.me/${botUsername}?startgroup=true`);
+export function addToGroupKeyboard(botUsername, token) {
+  return new InlineKeyboard().url(TEXT.group.addToGroupButton, `https://t.me/${botUsername}?startgroup=${token}`);
 }
 
 /** The Settings screen: differs depending on whether a group is linked yet. */
-export function settingsKeyboard(group, botUsername) {
+export function settingsKeyboard(group, botUsername, token) {
   const keyboard = group
     ? new InlineKeyboard().text(TEXT.group.changeGroup, "group_change").row()
-    : addToGroupKeyboard(botUsername).row();
+    : addToGroupKeyboard(botUsername, token).row();
 
   return keyboard.text(TEXT.group.changeSummaryTime, "change_summary_time").row().text(TEXT.buttons.back, "back_to_menu");
 }
