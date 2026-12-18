@@ -10,7 +10,7 @@ import { hasVisitedToday, isDuplicateBatch, insertVisit } from "../repositories/
 import { setUserState, getUserState, clearUserState } from "../repositories/usersRepo.js";
 import { States } from "../states.js";
 
-const MIN_PHOTOS_PER_VISIT = 4;
+const MIN_PHOTOS_PER_VISIT = 3;
 const MAX_SHOP_CANDIDATES = 5;
 
 /** Replies as a Telegram reply to the given message, so it's clear which photo/album it's about. */
