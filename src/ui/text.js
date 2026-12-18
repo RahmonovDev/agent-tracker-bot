@@ -94,7 +94,7 @@ export const TEXT = {
   },
 
   visits: {
-    notEnoughPhotos: "❌ Tashrifni hisobga olish uchun kamida 3 ta rasmni BITTA albom qilib, birga yuboring.",
+    notEnoughPhotos: "❌ Tashrifni hisobga olish uchun kamida 4 ta rasmni BITTA albom qilib, birga yuboring.",
     noCaption: "❓ Iltimos, rasmlarga do'kon nomini caption qilib yozing.",
     noMatch: (caption) => `❌ "${caption}" nomli do'kon topilmadi. Nomini tekshirib qayta urinib ko'ring.`,
     pickShop: "Qaysi do'konni nazarda tutdingiz?",
