@@ -2,7 +2,7 @@
 // shop visit (or an explanation of why it couldn't be).
 import { TEXT } from "../ui/text.js";
 import { shopPickKeyboard } from "../ui/keyboards.js";
-import { matchShops } from "../matching.js";
+import { matchShops, findExactShop } from "../matching.js";
 import { todayInTashkent } from "../dateUtils.js";
 import { ensureAgent } from "../repositories/agentsRepo.js";
 import { listAllShops, getShopById } from "../repositories/shopsRepo.js";
@@ -53,13 +53,23 @@ export async function handlePhotoBatch(messages, ctx) {
     }
 
     const caption = captionMessage.caption.trim();
-    const matches = matchShops(caption, listAllShops());
     const photoInfo = {
       mediaGroupId: captionMessage.media_group_id ?? null,
       chatId: ctx.chat.id,
       messageId: captionMessage.message_id,
     };
 
+    const shops = listAllShops();
+
+    // A correctly-typed caption (just different case/spacing) names its
+    // shop unambiguously -- no need to make the agent confirm it.
+    const exactShop = findExactShop(caption, shops);
+    if (exactShop) {
+      await finalizeVisit(ctx, senderId, exactShop, photoInfo);
+      return;
+    }
+
+    const matches = matchShops(caption, shops);
     if (matches.length === 0) {
       await replyTo(ctx, TEXT.visits.noMatch(caption), captionMessage.message_id);
       return;
